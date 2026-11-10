@@ -1,0 +1,17 @@
+﻿IP;MAC;Fabricant;Nom_Hote;NetBIOS;Categorie;Latence_ms;Port;Service;Application;Version;Titre_Web;Banniere
+192.168.1.17;68:a3:78:53:11:da;Freebox SAS;;;🌐 Routeur / Box Internet;130.9;;;Aucun port ouvert;;;
+192.168.1.18;52:ff:e9:ad:84:9a;Adresse Privée / Aléatoire (iOS/Android/PC);;;📱 Smartphone / Appareil Mobile (MAC Privée);1131.35;;;Aucun port ouvert;;;
+192.168.1.25;f8:b9:5a:93:73:b7;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);1130.62;;;Aucun port ouvert;;;
+192.168.1.26;2e:12:d3:e4:36:2e;Adresse Privée / Aléatoire (iOS/Android/PC);;;📱 Smartphone / Appareil Mobile (MAC Privée);1130.32;;;Aucun port ouvert;;;
+192.168.1.35;6e:7c:67:e7:b7:4c;Adresse Privée / Aléatoire (iOS/Android/PC);;;📱 Smartphone / Appareil Mobile (MAC Privée);1129.18;;;Aucun port ouvert;;;
+192.168.1.46;f8:b9:5a:a2:61:72;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);1126.66;;;Aucun port ouvert;;;
+192.168.1.66;dc:03:98:3a:7e:b2;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);1183.63;;;Aucun port ouvert;;;
+192.168.1.91;dc:03:98:3a:7e:92;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);1150.68;;;Aucun port ouvert;;;
+192.168.1.116;9c:f3:87:b0:40:2c;Google (Nest / Home / Chromecast);MACBOOKAIR-402C;;📺 Passerelle Multimédia / Streaming;138.95;;;Aucun port ouvert;;;
+192.168.1.118;dc:03:98:3a:85:15;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);1152.53;;;Aucun port ouvert;;;
+192.168.1.144;f8:b9:5a:ca:7c:e8;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);138.38;;;Aucun port ouvert;;;
+192.168.1.164;8c:16:45:95:a1:a3;Intel / Lenovo;DESKTOP-JT4JUP5.home;;💻 Ordinateur Windows;0.17;135;MSRPC (Microsoft RPC);MSRPC (Microsoft RPC);;;
+192.168.1.164;8c:16:45:95:a1:a3;Intel / Lenovo;DESKTOP-JT4JUP5.home;;💻 Ordinateur Windows;0.17;139;NetBIOS Session;NetBIOS Session;;;
+192.168.1.164;8c:16:45:95:a1:a3;Intel / Lenovo;DESKTOP-JT4JUP5.home;;💻 Ordinateur Windows;0.17;445;SMB (Microsoft File Sharing);SMB (Microsoft File Sharing);;;
+192.168.1.164;8c:16:45:95:a1:a3;Intel / Lenovo;DESKTOP-JT4JUP5.home;;💻 Ordinateur Windows;0.17;9000;HTTP;YouDlp Dashboard;;YouDlp Dashboard;YouDlp Dashboard
+192.168.1.254;68:a3:78:5f:3c:47;Freebox SAS;;;🌐 Routeur / Box Internet;11.32;;;Aucun port ouvert;;;

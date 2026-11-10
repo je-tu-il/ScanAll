@@ -1,0 +1,30 @@
+﻿IP;MAC;Fabricant;Nom_Hote;NetBIOS;Categorie;Latence_ms;Port;Service;Application;Version;Titre_Web;Banniere
+192.168.1.13;d4:f0:57:1a:f8:61;Fabricant inconnu;;;🔌 Appareil Connecté;124.68;;;Aucun port ouvert;;;
+192.168.1.16;20:bd:1d:d4:75:ab;LG Electronics;DESKTOP-JT4JUP5.home;;📺 Smart TV / Écran Connecté (LG);0.16;135;MSRPC (Microsoft RPC);MSRPC (Microsoft RPC);;;
+192.168.1.16;20:bd:1d:d4:75:ab;LG Electronics;DESKTOP-JT4JUP5.home;;📺 Smart TV / Écran Connecté (LG);0.16;139;NetBIOS Session;NetBIOS Session;;;
+192.168.1.16;20:bd:1d:d4:75:ab;LG Electronics;DESKTOP-JT4JUP5.home;;📺 Smart TV / Écran Connecté (LG);0.16;445;SMB (Microsoft File Sharing);SMB (Microsoft File Sharing);;;
+192.168.1.16;20:bd:1d:d4:75:ab;LG Electronics;DESKTOP-JT4JUP5.home;;📺 Smart TV / Écran Connecté (LG);0.16;8080;HTTP;HTTP Web Server;;Unauthorized;Unauthorized
+192.168.1.16;20:bd:1d:d4:75:ab;LG Electronics;DESKTOP-JT4JUP5.home;;📺 Smart TV / Écran Connecté (LG);0.16;9000;HTTP;YouDlp Dashboard;;YouDlp Dashboard;YouDlp Dashboard
+192.168.1.17;68:a3:78:53:11:da;Freebox SAS;;;🌐 Routeur / Box Internet;14.78;80;HTTP;Web: nginx;;404 Not Found;nginx
+192.168.1.17;68:a3:78:53:11:da;Freebox SAS;;;🌐 Routeur / Box Internet;14.78;5000;UPnP / Docker Registry / Synology DSM / Flask;Service Détecté;;;P/1.0 400 Bad Request
+192.168.1.17;68:a3:78:53:11:da;Freebox SAS;;;🌐 Routeur / Box Internet;14.78;7000;AirPlay / HTTP Alt;AirPlay / HTTP Alt;;;
+192.168.1.17;68:a3:78:53:11:da;Freebox SAS;;;🌐 Routeur / Box Internet;14.78;8080;HTTP;Web: nginx;;404 Not Found;nginx
+192.168.1.18;52:ff:e9:ad:84:9a;Adresse Privée / Aléatoire (iOS/Android/PC);;;📱 Smartphone / Appareil Mobile (MAC Privée);2161.15;;;Aucun port ouvert;;;
+192.168.1.25;f8:b9:5a:93:73:b7;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);135.86;;;Aucun port ouvert;;;
+192.168.1.35;6e:7c:67:e7:b7:4c;Adresse Privée / Aléatoire (iOS/Android/PC);;;📱 Smartphone / Appareil Mobile (MAC Privée);1143.87;;;Aucun port ouvert;;;
+192.168.1.46;f8:b9:5a:a2:61:72;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);129.56;;;Aucun port ouvert;;;
+192.168.1.51;22:f4:90:38:16:c8;Adresse Privée / Aléatoire (iOS/Android/PC);;;📱 Smartphone / Appareil Mobile (MAC Privée);127.81;;;Aucun port ouvert;;;
+192.168.1.66;dc:03:98:3a:7e:b2;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);1150.08;;;Aucun port ouvert;;;
+192.168.1.91;dc:03:98:3a:7e:92;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);1153.96;;;Aucun port ouvert;;;
+192.168.1.116;9c:f3:87:b0:40:2c;Google (Nest / Home / Chromecast);;;📺 Passerelle Multimédia / Streaming;2166.39;;;Aucun port ouvert;;;
+192.168.1.118;dc:03:98:3a:85:15;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);1152.34;;;Aucun port ouvert;;;
+192.168.1.144;f8:b9:5a:ca:7c:e8;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);1139.7;;;Aucun port ouvert;;;
+192.168.1.164;8c:16:45:95:a1:a3;Intel / Lenovo;;;💻 Ordinateur Windows;0.97;135;MSRPC (Microsoft RPC);MSRPC (Microsoft RPC);;;
+192.168.1.164;8c:16:45:95:a1:a3;Intel / Lenovo;;;💻 Ordinateur Windows;0.97;445;SMB (Microsoft File Sharing);SMB (Microsoft File Sharing);;;
+192.168.1.164;8c:16:45:95:a1:a3;Intel / Lenovo;;;💻 Ordinateur Windows;0.97;8080;HTTP;HTTP Web Server;;Unauthorized;Unauthorized
+192.168.1.164;8c:16:45:95:a1:a3;Intel / Lenovo;;;💻 Ordinateur Windows;0.97;9000;HTTP;YouDlp Dashboard;;YouDlp Dashboard;YouDlp Dashboard
+192.168.1.254;68:a3:78:5f:3c:47;Freebox SAS;Freebox Server;;🌐 Routeur / Box Internet;2167.0;53;DNS (Domain Name System);DNS (Domain Name System);;;
+192.168.1.254;68:a3:78:5f:3c:47;Freebox SAS;Freebox Server;;🌐 Routeur / Box Internet;2167.0;80;HTTP;Freebox OS (Interface Web) | Web: nginx;;Freebox OS;nginx
+192.168.1.254;68:a3:78:5f:3c:47;Freebox SAS;Freebox Server;;🌐 Routeur / Box Internet;2167.0;443;HTTPS;Freebox OS (Interface Web) | Web: nginx;;Freebox OS;nginx
+192.168.1.254;68:a3:78:5f:3c:47;Freebox SAS;Freebox Server;;🌐 Routeur / Box Internet;2167.0;445;SMB (Microsoft File Sharing);SMB (Microsoft File Sharing);;;
+192.168.1.254;68:a3:78:5f:3c:47;Freebox SAS;Freebox Server;;🌐 Routeur / Box Internet;2167.0;5000;UPnP / Docker Registry / Synology DSM / Flask;Service Détecté;;;P/1.0 400 Bad Request

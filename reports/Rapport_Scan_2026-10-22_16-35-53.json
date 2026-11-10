@@ -1,0 +1,374 @@
+{
+  "status": "completed",
+  "cidr": "192.168.1.0/24",
+  "preset": "modere",
+  "preset_label": "SCAN MODÉRÉ (Ports & Logiciels)",
+  "ports_scanned_count": 80,
+  "scan_duration_sec": 342.63,
+  "timestamp": "2026-10-22 16:35:53",
+  "total_devices": 15,
+  "total_open_ports": 18,
+  "devices": [
+    {
+      "ip": "192.168.1.13",
+      "mac": "d4:f0:57:1a:f8:61",
+      "vendor": "Fabricant inconnu",
+      "hostname": "",
+      "netbios_name": "",
+      "ssdp_name": "",
+      "ssdp_model": "",
+      "latency_ms": 124.68,
+      "category": "🔌 Appareil Connecté",
+      "open_ports_count": 0,
+      "ports": []
+    },
+    {
+      "ip": "192.168.1.16",
+      "mac": "20:bd:1d:d4:75:ab",
+      "vendor": "LG Electronics",
+      "hostname": "DESKTOP-JT4JUP5.home",
+      "netbios_name": "",
+      "ssdp_name": "",
+      "ssdp_model": "",
+      "latency_ms": 0.16,
+      "category": "📺 Smart TV / Écran Connecté (LG)",
+      "open_ports_count": 5,
+      "ports": [
+        {
+          "service": "MSRPC (Microsoft RPC)",
+          "app_name": "MSRPC (Microsoft RPC)",
+          "version": "",
+          "title": "",
+          "banner": "",
+          "details": "",
+          "port": 135
+        },
+        {
+          "service": "NetBIOS Session",
+          "app_name": "NetBIOS Session",
+          "version": "",
+          "title": "",
+          "banner": "",
+          "details": "",
+          "port": 139
+        },
+        {
+          "service": "SMB (Microsoft File Sharing)",
+          "app_name": "SMB (Microsoft File Sharing)",
+          "version": "",
+          "title": "",
+          "banner": "",
+          "details": "",
+          "port": 445
+        },
+        {
+          "service": "HTTP",
+          "app_name": "HTTP Web Server",
+          "version": "",
+          "title": "Unauthorized",
+          "banner": "Unauthorized",
+          "details": "Titre: 'Unauthorized'",
+          "port": 8080
+        },
+        {
+          "service": "HTTP",
+          "app_name": "YouDlp Dashboard",
+          "version": "",
+          "title": "YouDlp Dashboard",
+          "banner": "YouDlp Dashboard",
+          "details": "Titre: 'YouDlp Dashboard'",
+          "port": 9000
+        }
+      ]
+    },
+    {
+      "ip": "192.168.1.17",
+      "mac": "68:a3:78:53:11:da",
+      "vendor": "Freebox SAS",
+      "hostname": "",
+      "netbios_name": "",
+      "ssdp_name": "",
+      "ssdp_model": "",
+      "latency_ms": 14.78,
+      "category": "🌐 Routeur / Box Internet",
+      "open_ports_count": 4,
+      "ports": [
+        {
+          "service": "HTTP",
+          "app_name": "Web: nginx",
+          "version": "",
+          "title": "404 Not Found",
+          "banner": "nginx",
+          "details": "Titre: '404 Not Found'",
+          "port": 80
+        },
+        {
+          "service": "UPnP / Docker Registry / Synology DSM / Flask",
+          "app_name": "Service Détecté",
+          "version": "",
+          "title": "",
+          "banner": "P/1.0 400 Bad Request",
+          "details": "P/1.0 400 Bad Request\r\nCSeq: 0",
+          "port": 5000
+        },
+        {
+          "service": "AirPlay / HTTP Alt",
+          "app_name": "AirPlay / HTTP Alt",
+          "version": "",
+          "title": "",
+          "banner": "",
+          "details": "",
+          "port": 7000
+        },
+        {
+          "service": "HTTP",
+          "app_name": "Web: nginx",
+          "version": "",
+          "title": "404 Not Found",
+          "banner": "nginx",
+          "details": "Titre: '404 Not Found'",
+          "port": 8080
+        }
+      ]
+    },
+    {
+      "ip": "192.168.1.18",
+      "mac": "52:ff:e9:ad:84:9a",
+      "vendor": "Adresse Privée / Aléatoire (iOS/Android/PC)",
+      "hostname": "",
+      "netbios_name": "",
+      "ssdp_name": "",
+      "ssdp_model": "",
+      "latency_ms": 2161.15,
+      "category": "📱 Smartphone / Appareil Mobile (MAC Privée)",
+      "open_ports_count": 0,
+      "ports": []
+    },
+    {
+      "ip": "192.168.1.25",
+      "mac": "f8:b9:5a:93:73:b7",
+      "vendor": "LG Innotek",
+      "hostname": "",
+      "netbios_name": "",
+      "ssdp_name": "",
+      "ssdp_model": "",
+      "latency_ms": 135.86,
+      "category": "📺 Smart TV / Écran Connecté (LG)",
+      "open_ports_count": 0,
+      "ports": []
+    },
+    {
+      "ip": "192.168.1.35",
+      "mac": "6e:7c:67:e7:b7:4c",
+      "vendor": "Adresse Privée / Aléatoire (iOS/Android/PC)",
+      "hostname": "",
+      "netbios_name": "",
+      "ssdp_name": "",
+      "ssdp_model": "",
+      "latency_ms": 1143.87,
+      "category": "📱 Smartphone / Appareil Mobile (MAC Privée)",
+      "open_ports_count": 0,
+      "ports": []
+    },
+    {
+      "ip": "192.168.1.46",
+      "mac": "f8:b9:5a:a2:61:72",
+      "vendor": "LG Innotek",
+      "hostname": "",
+      "netbios_name": "",
+      "ssdp_name": "",
+      "ssdp_model": "",
+      "latency_ms": 129.56,
+      "category": "📺 Smart TV / Écran Connecté (LG)",
+      "open_ports_count": 0,
+      "ports": []
+    },
+    {
+      "ip": "192.168.1.51",
+      "mac": "22:f4:90:38:16:c8",
+      "vendor": "Adresse Privée / Aléatoire (iOS/Android/PC)",
+      "hostname": "",
+      "netbios_name": "",
+      "ssdp_name": "",
+      "ssdp_model": "",
+      "latency_ms": 127.81,
+      "category": "📱 Smartphone / Appareil Mobile (MAC Privée)",
+      "open_ports_count": 0,
+      "ports": []
+    },
+    {
+      "ip": "192.168.1.66",
+      "mac": "dc:03:98:3a:7e:b2",
+      "vendor": "LG Innotek",
+      "hostname": "",
+      "netbios_name": "",
+      "ssdp_name": "",
+      "ssdp_model": "",
+      "latency_ms": 1150.08,
+      "category": "📺 Smart TV / Écran Connecté (LG)",
+      "open_ports_count": 0,
+      "ports": []
+    },
+    {
+      "ip": "192.168.1.91",
+      "mac": "dc:03:98:3a:7e:92",
+      "vendor": "LG Innotek",
+      "hostname": "",
+      "netbios_name": "",
+      "ssdp_name": "",
+      "ssdp_model": "",
+      "latency_ms": 1153.96,
+      "category": "📺 Smart TV / Écran Connecté (LG)",
+      "open_ports_count": 0,
+      "ports": []
+    },
+    {
+      "ip": "192.168.1.116",
+      "mac": "9c:f3:87:b0:40:2c",
+      "vendor": "Google (Nest / Home / Chromecast)",
+      "hostname": "",
+      "netbios_name": "",
+      "ssdp_name": "",
+      "ssdp_model": "",
+      "latency_ms": 2166.39,
+      "category": "📺 Passerelle Multimédia / Streaming",
+      "open_ports_count": 0,
+      "ports": []
+    },
+    {
+      "ip": "192.168.1.118",
+      "mac": "dc:03:98:3a:85:15",
+      "vendor": "LG Innotek",
+      "hostname": "",
+      "netbios_name": "",
+      "ssdp_name": "",
+      "ssdp_model": "",
+      "latency_ms": 1152.34,
+      "category": "📺 Smart TV / Écran Connecté (LG)",
+      "open_ports_count": 0,
+      "ports": []
+    },
+    {
+      "ip": "192.168.1.144",
+      "mac": "f8:b9:5a:ca:7c:e8",
+      "vendor": "LG Innotek",
+      "hostname": "",
+      "netbios_name": "",
+      "ssdp_name": "",
+      "ssdp_model": "",
+      "latency_ms": 1139.7,
+      "category": "📺 Smart TV / Écran Connecté (LG)",
+      "open_ports_count": 0,
+      "ports": []
+    },
+    {
+      "ip": "192.168.1.164",
+      "mac": "8c:16:45:95:a1:a3",
+      "vendor": "Intel / Lenovo",
+      "hostname": "",
+      "netbios_name": "",
+      "ssdp_name": "",
+      "ssdp_model": "",
+      "latency_ms": 0.97,
+      "category": "💻 Ordinateur Windows",
+      "open_ports_count": 4,
+      "ports": [
+        {
+          "service": "MSRPC (Microsoft RPC)",
+          "app_name": "MSRPC (Microsoft RPC)",
+          "version": "",
+          "title": "",
+          "banner": "",
+          "details": "",
+          "port": 135
+        },
+        {
+          "service": "SMB (Microsoft File Sharing)",
+          "app_name": "SMB (Microsoft File Sharing)",
+          "version": "",
+          "title": "",
+          "banner": "",
+          "details": "",
+          "port": 445
+        },
+        {
+          "service": "HTTP",
+          "app_name": "HTTP Web Server",
+          "version": "",
+          "title": "Unauthorized",
+          "banner": "Unauthorized",
+          "details": "Titre: 'Unauthorized'",
+          "port": 8080
+        },
+        {
+          "service": "HTTP",
+          "app_name": "YouDlp Dashboard",
+          "version": "",
+          "title": "YouDlp Dashboard",
+          "banner": "YouDlp Dashboard",
+          "details": "Titre: 'YouDlp Dashboard'",
+          "port": 9000
+        }
+      ]
+    },
+    {
+      "ip": "192.168.1.254",
+      "mac": "68:a3:78:5f:3c:47",
+      "vendor": "Freebox SAS",
+      "hostname": "",
+      "netbios_name": "",
+      "ssdp_name": "Freebox Server",
+      "ssdp_model": "Freebox Server",
+      "latency_ms": 2167.0,
+      "category": "🌐 Routeur / Box Internet",
+      "open_ports_count": 5,
+      "ports": [
+        {
+          "service": "DNS (Domain Name System)",
+          "app_name": "DNS (Domain Name System)",
+          "version": "",
+          "title": "",
+          "banner": "",
+          "details": "",
+          "port": 53
+        },
+        {
+          "service": "HTTP",
+          "app_name": "Freebox OS (Interface Web) | Web: nginx",
+          "version": "",
+          "title": "Freebox OS",
+          "banner": "nginx",
+          "details": "Titre: 'Freebox OS'",
+          "port": 80
+        },
+        {
+          "service": "HTTPS",
+          "app_name": "Freebox OS (Interface Web) | Web: nginx",
+          "version": "",
+          "title": "Freebox OS",
+          "banner": "nginx",
+          "details": "Titre: 'Freebox OS'",
+          "port": 443
+        },
+        {
+          "service": "SMB (Microsoft File Sharing)",
+          "app_name": "SMB (Microsoft File Sharing)",
+          "version": "",
+          "title": "",
+          "banner": "",
+          "details": "",
+          "port": 445
+        },
+        {
+          "service": "UPnP / Docker Registry / Synology DSM / Flask",
+          "app_name": "Service Détecté",
+          "version": "",
+          "title": "",
+          "banner": "P/1.0 400 Bad Request",
+          "details": "P/1.0 400 Bad Request\r\nCSeq: 0",
+          "port": 5000
+        }
+      ]
+    }
+  ]
+}

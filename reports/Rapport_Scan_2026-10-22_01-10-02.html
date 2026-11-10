@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapport de Scan Réseau - ScanAll</title>
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-card: #131b2e;
+            --bg-card-hover: #19243d;
+            --border-color: #233354;
+            --text-main: #f0f4fc;
+            --text-muted: #8b9bb4;
+            --accent-cyan: #00e5ff;
+            --accent-blue: #2979ff;
+            --accent-green: #00e676;
+            --accent-orange: #ff9100;
+            --accent-red: #ff1744;
+            --accent-purple: #d500f9;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            line-height: 1.5;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #131b2e 0%, #1c2b4a 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #00e5ff, #2979ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #1c2b4a;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--accent-blue);
+            color: #fff;
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(41, 121, 255, 0.4);
+        }
+
+        .btn-cyan {
+            background: rgba(0, 229, 255, 0.15);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+        .btn-cyan:hover {
+            background: var(--accent-cyan);
+            color: #000;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 4px 12px rgba(0, 229, 255, 0.4);
+        }
+
+        /* KPI Dashboard Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-cyan);
+        }
+        .stat-card.green::before { background: var(--accent-green); }
+        .stat-card.blue::before { background: var(--accent-blue); }
+        .stat-card.orange::before { background: var(--accent-orange); }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .stat-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Filter & Search Bar */
+        .search-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 280px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: #0d1322;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 16px 12px 42px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        .filter-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            background: #0d1322;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pill:hover, .pill.active {
+            background: rgba(0, 229, 255, 0.15);
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+        }
+
+        /* Device Cards */
+        .devices-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .device-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+
+        .device-card:hover {
+            border-color: #3b507d;
+        }
+
+        .device-header {
+            padding: 18px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            background: rgba(255,255,255,0.01);
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .device-main-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .device-icon {
+            font-size: 28px;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 229, 255, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 229, 255, 0.2);
+        }
+
+        .device-names {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .device-ip-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .device-ip {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.3px;
+        }
+
+        .device-name-sub {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        .device-badges {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .badge-vendor {
+            background: rgba(41, 121, 255, 0.15);
+            color: #82b1ff;
+            border: 1px solid rgba(41, 121, 255, 0.3);
+        }
+
+        .badge-category {
+            background: rgba(213, 0, 249, 0.15);
+            color: #ea80fc;
+            border: 1px solid rgba(213, 0, 249, 0.3);
+        }
+
+        .badge-ports-count {
+            background: rgba(0, 230, 118, 0.15);
+            color: #69f0ae;
+            border: 1px solid rgba(0, 230, 118, 0.3);
+        }
+        .badge-ports-zero {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .device-details {
+            border-top: 1px solid var(--border-color);
+            background: #0d1322;
+            padding: 20px 24px;
+        }
+
+        .meta-strip {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            border-bottom: 1px dashed #1e2c47;
+            padding-bottom: 12px;
+        }
+
+        .meta-item strong {
+            color: var(--text-main);
+        }
+
+        /* Ports Table */
+        .ports-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .ports-table th {
+            text-align: left;
+            padding: 10px 14px;
+            background: #141c2f;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .ports-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #1a253d;
+            vertical-align: top;
+        }
+
+        .ports-table tr:hover td {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .port-tag {
+            font-family: monospace;
+            font-weight: 700;
+            background: rgba(0, 229, 255, 0.1);
+            color: var(--accent-cyan);
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            display: inline-block;
+        }
+
+        .app-highlight {
+            font-weight: 700;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .version-badge {
+            background: rgba(0, 230, 118, 0.2);
+            color: #00e676;
+            border: 1px solid rgba(0, 230, 118, 0.4);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .detail-line {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .banner-preview {
+            font-family: monospace;
+            font-size: 12px;
+            background: #080c14;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid #1e2c47;
+            color: #90caf9;
+            display: inline-block;
+            max-width: 450px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Empty state */
+        .empty-ports {
+            color: var(--text-muted);
+            font-style: italic;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        @media print {
+            body { background: #fff; color: #000; padding: 0; }
+            header, .stat-card, .device-card { background: #fff; border: 1px solid #ccc; box-shadow: none; }
+            .header-actions, .search-section { display: none; }
+            .device-details { display: block !important; background: #fff; }
+            .ports-table th { background: #f0f0f0; color: #000; }
+            .port-tag, .version-badge { border: 1px solid #000; color: #000; background: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-title">
+                <h1>🔍 ScanAll - Rapport Réseau & Logiciels</h1>
+                <p>Scan du sous-réseau <strong>192.168.1.0/24</strong> | Mode <strong>RAPIDE</strong> | Exécuté le <strong>2026-10-22 01:10:02</strong> (39.89s)</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-cyan" onclick="toggleAllCards()">📂 Tout Déplier / Replier</button>
+                <button class="btn" onclick="window.print()">🖨️ Imprimer / PDF</button>
+                <button class="btn" onclick="exportJSON()">💾 Exporter JSON</button>
+            </div>
+        </header>
+
+        <!-- KPI Stats -->
+        <div class="stats-grid">
+            <div class="stat-card cyan">
+                <span class="stat-label">Appareils Détectés</span>
+                <span class="stat-value">13</span>
+                <span class="stat-sub">Actifs sur le réseau 192.168.1.0/24</span>
+            </div>
+            <div class="stat-card green">
+                <span class="stat-label">Ports Ouverts</span>
+                <span class="stat-value">4</span>
+                <span class="stat-sub">Services réseau accessibles</span>
+            </div>
+            <div class="stat-card blue">
+                <span class="stat-label">Logiciels & Versions</span>
+                <span class="stat-value">1</span>
+                <span class="stat-sub">Identifiés avec bannières</span>
+            </div>
+            <div class="stat-card orange">
+                <span class="stat-label">Durée Totale</span>
+                <span class="stat-value">39.89s</span>
+                <span class="stat-sub">Multi-threadé & ARP direct</span>
+            </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="search-section">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Rechercher par IP, fabricant, port, logiciel (ex: nginx, 80, Apple, Freebox)..." onkeyup="filterDevices()">
+            </div>
+            <div class="filter-pills">
+                <span class="pill active" onclick="setFilter('all', this)">Tous (13)</span>
+                <span class="pill" onclick="setFilter('has_ports', this)">Avec ports ouverts</span>
+                <span class="pill" onclick="setFilter('router', this)">Routeurs / Box</span>
+                <span class="pill" onclick="setFilter('windows', this)">Windows</span>
+                <span class="pill" onclick="setFilter('apple', this)">Apple</span>
+                <span class="pill" onclick="setFilter('media', this)">TV / IoT</span>
+            </div>
+        </div>
+
+        <!-- Devices List -->
+        <div class="devices-list" id="devicesList">
+
+            <div class="device-card" data-search="192.168.1.17 68:a3:78:53:11:da freebox sas 🌐 routeur / box internet  " data-category="🌐 Routeur / Box Internet" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-0')">
+                    <div class="device-main-info">
+                        <div class="device-icon">🌐</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.17</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Freebox SAS</span>
+                        <span class="badge badge-category">🌐 Routeur / Box Internet</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-0">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>68:a3:78:53:11:da</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Freebox SAS</strong></div>
+                        <div class="meta-item">Latence: <strong>130.9 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🌐 Routeur / Box Internet</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.18 52:ff:e9:ad:84:9a adresse privée / aléatoire (ios/android/pc) 📱 smartphone / appareil mobile (mac privée)  " data-category="📱 Smartphone / Appareil Mobile (MAC Privée)" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-1')">
+                    <div class="device-main-info">
+                        <div class="device-icon">📱</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.18</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Adresse Privée / Aléatoire (iOS/Android/PC)</span>
+                        <span class="badge badge-category">📱 Smartphone / Appareil Mobile (MAC Privée)</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-1">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>52:ff:e9:ad:84:9a</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Adresse Privée / Aléatoire (iOS/Android/PC)</strong></div>
+                        <div class="meta-item">Latence: <strong>1131.35 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>📱 Smartphone / Appareil Mobile (MAC Privée)</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.25 f8:b9:5a:93:73:b7 lg innotek 📺 smart tv / écran connecté (lg)  " data-category="📺 Smart TV / Écran Connecté (LG)" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-2')">
+                    <div class="device-main-info">
+                        <div class="device-icon">📺</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.25</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">LG Innotek</span>
+                        <span class="badge badge-category">📺 Smart TV / Écran Connecté (LG)</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-2">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>f8:b9:5a:93:73:b7</strong></div>
+                        <div class="meta-item">Fabricant: <strong>LG Innotek</strong></div>
+                        <div class="meta-item">Latence: <strong>1130.62 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>📺 Smart TV / Écran Connecté (LG)</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.26 2e:12:d3:e4:36:2e adresse privée / aléatoire (ios/android/pc) 📱 smartphone / appareil mobile (mac privée)  " data-category="📱 Smartphone / Appareil Mobile (MAC Privée)" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-3')">
+                    <div class="device-main-info">
+                        <div class="device-icon">📱</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.26</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Adresse Privée / Aléatoire (iOS/Android/PC)</span>
+                        <span class="badge badge-category">📱 Smartphone / Appareil Mobile (MAC Privée)</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-3">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>2e:12:d3:e4:36:2e</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Adresse Privée / Aléatoire (iOS/Android/PC)</strong></div>
+                        <div class="meta-item">Latence: <strong>1130.32 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>📱 Smartphone / Appareil Mobile (MAC Privée)</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.35 6e:7c:67:e7:b7:4c adresse privée / aléatoire (ios/android/pc) 📱 smartphone / appareil mobile (mac privée)  " data-category="📱 Smartphone / Appareil Mobile (MAC Privée)" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-4')">
+                    <div class="device-main-info">
+                        <div class="device-icon">📱</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.35</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Adresse Privée / Aléatoire (iOS/Android/PC)</span>
+                        <span class="badge badge-category">📱 Smartphone / Appareil Mobile (MAC Privée)</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-4">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>6e:7c:67:e7:b7:4c</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Adresse Privée / Aléatoire (iOS/Android/PC)</strong></div>
+                        <div class="meta-item">Latence: <strong>1129.18 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>📱 Smartphone / Appareil Mobile (MAC Privée)</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.46 f8:b9:5a:a2:61:72 lg innotek 📺 smart tv / écran connecté (lg)  " data-category="📺 Smart TV / Écran Connecté (LG)" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-5')">
+                    <div class="device-main-info">
+                        <div class="device-icon">📺</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.46</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">LG Innotek</span>
+                        <span class="badge badge-category">📺 Smart TV / Écran Connecté (LG)</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-5">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>f8:b9:5a:a2:61:72</strong></div>
+                        <div class="meta-item">Fabricant: <strong>LG Innotek</strong></div>
+                        <div class="meta-item">Latence: <strong>1126.66 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>📺 Smart TV / Écran Connecté (LG)</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.66 dc:03:98:3a:7e:b2 lg innotek 📺 smart tv / écran connecté (lg)  " data-category="📺 Smart TV / Écran Connecté (LG)" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-6')">
+                    <div class="device-main-info">
+                        <div class="device-icon">📺</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.66</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">LG Innotek</span>
+                        <span class="badge badge-category">📺 Smart TV / Écran Connecté (LG)</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-6">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>dc:03:98:3a:7e:b2</strong></div>
+                        <div class="meta-item">Fabricant: <strong>LG Innotek</strong></div>
+                        <div class="meta-item">Latence: <strong>1183.63 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>📺 Smart TV / Écran Connecté (LG)</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.91 dc:03:98:3a:7e:92 lg innotek 📺 smart tv / écran connecté (lg)  " data-category="📺 Smart TV / Écran Connecté (LG)" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-7')">
+                    <div class="device-main-info">
+                        <div class="device-icon">📺</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.91</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">LG Innotek</span>
+                        <span class="badge badge-category">📺 Smart TV / Écran Connecté (LG)</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-7">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>dc:03:98:3a:7e:92</strong></div>
+                        <div class="meta-item">Fabricant: <strong>LG Innotek</strong></div>
+                        <div class="meta-item">Latence: <strong>1150.68 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>📺 Smart TV / Écran Connecté (LG)</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.116 9c:f3:87:b0:40:2c google (nest / home / chromecast) 📺 passerelle multimédia / streaming macbookair-402c " data-category="📺 Passerelle Multimédia / Streaming" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-8')">
+                    <div class="device-main-info">
+                        <div class="device-icon">📺</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.116</span>
+                            </div>
+                            <span class="device-name-sub">MACBOOKAIR-402C</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Google (Nest / Home / Chromecast)</span>
+                        <span class="badge badge-category">📺 Passerelle Multimédia / Streaming</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-8">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>9c:f3:87:b0:40:2c</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Google (Nest / Home / Chromecast)</strong></div>
+                        <div class="meta-item">Latence: <strong>138.95 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>📺 Passerelle Multimédia / Streaming</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.118 dc:03:98:3a:85:15 lg innotek 📺 smart tv / écran connecté (lg)  " data-category="📺 Smart TV / Écran Connecté (LG)" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-9')">
+                    <div class="device-main-info">
+                        <div class="device-icon">📺</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.118</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">LG Innotek</span>
+                        <span class="badge badge-category">📺 Smart TV / Écran Connecté (LG)</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-9">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>dc:03:98:3a:85:15</strong></div>
+                        <div class="meta-item">Fabricant: <strong>LG Innotek</strong></div>
+                        <div class="meta-item">Latence: <strong>1152.53 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>📺 Smart TV / Écran Connecté (LG)</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.144 f8:b9:5a:ca:7c:e8 lg innotek 📺 smart tv / écran connecté (lg)  " data-category="📺 Smart TV / Écran Connecté (LG)" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-10')">
+                    <div class="device-main-info">
+                        <div class="device-icon">📺</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.144</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">LG Innotek</span>
+                        <span class="badge badge-category">📺 Smart TV / Écran Connecté (LG)</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-10">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>f8:b9:5a:ca:7c:e8</strong></div>
+                        <div class="meta-item">Fabricant: <strong>LG Innotek</strong></div>
+                        <div class="meta-item">Latence: <strong>138.38 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>📺 Smart TV / Écran Connecté (LG)</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.164 8c:16:45:95:a1:a3 intel / lenovo 💻 ordinateur windows desktop-jt4jup5.home 135 msrpc (microsoft rpc)  msrpc (microsoft rpc)  139 netbios session  netbios session  445 smb (microsoft file sharing)  smb (microsoft file sharing)  9000 youdlp dashboard  http youdlp dashboard" data-category="💻 Ordinateur Windows" data-ports="4">
+                <div class="device-header" onclick="toggleCard('card-11')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💻</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.164</span>
+                            </div>
+                            <span class="device-name-sub">DESKTOP-JT4JUP5.home</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Intel / Lenovo</span>
+                        <span class="badge badge-category">💻 Ordinateur Windows</span>
+                        <span class="badge badge-ports-count">⚡ 4 port(s) ouvert(s)</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-11">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>8c:16:45:95:a1:a3</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Intel / Lenovo</strong></div>
+                        <div class="meta-item">Latence: <strong>0.17 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>💻 Ordinateur Windows</strong></div>
+                    </div>
+
+                    <table class="ports-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 100px;">Port</th>
+                                <th style="width: 160px;">Service</th>
+                                <th>Logiciel & Version Détectés</th>
+                                <th>Détails & Bannières</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+
+                            <tr>
+                                <td><span class="port-tag">135/TCP</span></td>
+                                <td><strong>MSRPC (Microsoft RPC)</strong></td>
+                                <td>
+                                    <div class="app-highlight">
+                                        <span>MSRPC (Microsoft RPC)</span>
+                                        
+                                    </div>
+                                    
+                                </td>
+                                <td>
+                                    <span style="color: #555;">-</span>
+                                    
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><span class="port-tag">139/TCP</span></td>
+                                <td><strong>NetBIOS Session</strong></td>
+                                <td>
+                                    <div class="app-highlight">
+                                        <span>NetBIOS Session</span>
+                                        
+                                    </div>
+                                    
+                                </td>
+                                <td>
+                                    <span style="color: #555;">-</span>
+                                    
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><span class="port-tag">445/TCP</span></td>
+                                <td><strong>SMB (Microsoft File Sharing)</strong></td>
+                                <td>
+                                    <div class="app-highlight">
+                                        <span>SMB (Microsoft File Sharing)</span>
+                                        
+                                    </div>
+                                    
+                                </td>
+                                <td>
+                                    <span style="color: #555;">-</span>
+                                    
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td><span class="port-tag">9000/TCP</span></td>
+                                <td><strong>HTTP</strong></td>
+                                <td>
+                                    <div class="app-highlight">
+                                        <span>YouDlp Dashboard</span>
+                                        
+                                    </div>
+                                    <div class="detail-line"><strong>Titre web:</strong> YouDlp Dashboard</div>
+                                </td>
+                                <td>
+                                    <div class="banner-preview" title="YouDlp Dashboard">YouDlp Dashboard</div>
+                                    <div class="detail-line">Titre: 'YouDlp Dashboard'</div>
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.254 68:a3:78:5f:3c:47 freebox sas 🌐 routeur / box internet  " data-category="🌐 Routeur / Box Internet" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-12')">
+                    <div class="device-main-info">
+                        <div class="device-icon">🌐</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.254</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Freebox SAS</span>
+                        <span class="badge badge-category">🌐 Routeur / Box Internet</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-12">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>68:a3:78:5f:3c:47</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Freebox SAS</strong></div>
+                        <div class="meta-item">Latence: <strong>11.32 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🌐 Routeur / Box Internet</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <footer>
+            <p>ScanAll - Généré automatiquement le 2026-10-22 01:10:02 | Détection native ARP & Fingerprinting applicatif.</p>
+        </footer>
+    </div>
+
+    <script>
+        const rawDevicesData = [{"ip": "192.168.1.17", "mac": "68:a3:78:53:11:da", "vendor": "Freebox SAS", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 130.9, "category": "🌐 Routeur / Box Internet", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.18", "mac": "52:ff:e9:ad:84:9a", "vendor": "Adresse Privée / Aléatoire (iOS/Android/PC)", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1131.35, "category": "📱 Smartphone / Appareil Mobile (MAC Privée)", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.25", "mac": "f8:b9:5a:93:73:b7", "vendor": "LG Innotek", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1130.62, "category": "📺 Smart TV / Écran Connecté (LG)", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.26", "mac": "2e:12:d3:e4:36:2e", "vendor": "Adresse Privée / Aléatoire (iOS/Android/PC)", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1130.32, "category": "📱 Smartphone / Appareil Mobile (MAC Privée)", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.35", "mac": "6e:7c:67:e7:b7:4c", "vendor": "Adresse Privée / Aléatoire (iOS/Android/PC)", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1129.18, "category": "📱 Smartphone / Appareil Mobile (MAC Privée)", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.46", "mac": "f8:b9:5a:a2:61:72", "vendor": "LG Innotek", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1126.66, "category": "📺 Smart TV / Écran Connecté (LG)", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.66", "mac": "dc:03:98:3a:7e:b2", "vendor": "LG Innotek", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1183.63, "category": "📺 Smart TV / Écran Connecté (LG)", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.91", "mac": "dc:03:98:3a:7e:92", "vendor": "LG Innotek", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1150.68, "category": "📺 Smart TV / Écran Connecté (LG)", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.116", "mac": "9c:f3:87:b0:40:2c", "vendor": "Google (Nest / Home / Chromecast)", "hostname": "MACBOOKAIR-402C", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 138.95, "category": "📺 Passerelle Multimédia / Streaming", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.118", "mac": "dc:03:98:3a:85:15", "vendor": "LG Innotek", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1152.53, "category": "📺 Smart TV / Écran Connecté (LG)", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.144", "mac": "f8:b9:5a:ca:7c:e8", "vendor": "LG Innotek", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 138.38, "category": "📺 Smart TV / Écran Connecté (LG)", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.164", "mac": "8c:16:45:95:a1:a3", "vendor": "Intel / Lenovo", "hostname": "DESKTOP-JT4JUP5.home", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 0.17, "category": "💻 Ordinateur Windows", "open_ports_count": 4, "ports": [{"service": "MSRPC (Microsoft RPC)", "app_name": "MSRPC (Microsoft RPC)", "version": "", "title": "", "banner": "", "details": "", "port": 135}, {"service": "NetBIOS Session", "app_name": "NetBIOS Session", "version": "", "title": "", "banner": "", "details": "", "port": 139}, {"service": "SMB (Microsoft File Sharing)", "app_name": "SMB (Microsoft File Sharing)", "version": "", "title": "", "banner": "", "details": "", "port": 445}, {"service": "HTTP", "app_name": "YouDlp Dashboard", "version": "", "title": "YouDlp Dashboard", "banner": "YouDlp Dashboard", "details": "Titre: 'YouDlp Dashboard'", "port": 9000}]}, {"ip": "192.168.1.254", "mac": "68:a3:78:5f:3c:47", "vendor": "Freebox SAS", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 11.32, "category": "🌐 Routeur / Box Internet", "open_ports_count": 0, "ports": []}];
+        let currentFilter = 'all';
+
+        function toggleCard(cardId) {
+            const card = document.getElementById(cardId);
+            if (card) {
+                card.style.display = card.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        function toggleAllCards() {
+            const details = document.querySelectorAll('.device-details');
+            if (details.length === 0) return;
+            const isAnyHidden = Array.from(details).some(d => d.style.display === 'none');
+            details.forEach(d => {
+                d.style.display = isAnyHidden ? 'block' : 'none';
+            });
+        }
+
+        function setFilter(filterType, element) {
+            currentFilter = filterType;
+            document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+            if (element) element.classList.add('active');
+            filterDevices();
+        }
+
+        function filterDevices() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.device-card');
+
+            cards.forEach(card => {
+                const searchData = card.getAttribute('data-search') || '';
+                const category = (card.getAttribute('data-category') || '').toLowerCase();
+                const ports = parseInt(card.getAttribute('data-ports') || '0', 10);
+
+                let matchesFilter = true;
+                if (currentFilter === 'has_ports') {
+                    matchesFilter = ports > 0;
+                } else if (currentFilter === 'router') {
+                    matchesFilter = category.includes('routeur') || category.includes('box');
+                } else if (currentFilter === 'windows') {
+                    matchesFilter = category.includes('windows');
+                } else if (currentFilter === 'apple') {
+                    matchesFilter = category.includes('apple') || category.includes('iphone') || category.includes('mac');
+                } else if (currentFilter === 'media') {
+                    matchesFilter = category.includes('tv') || category.includes('iot') || category.includes('connecté');
+                }
+
+                const matchesQuery = query === '' || searchData.includes(query);
+
+                if (matchesFilter && matchesQuery) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function exportJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(rawDevicesData, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", "scanall_export_" + new Date().toISOString().slice(0,10) + ".json");
+            dlAnchor.click();
+        }
+    </script>
+</body>
+</html>

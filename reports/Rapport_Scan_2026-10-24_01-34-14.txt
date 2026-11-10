@@ -1,0 +1,146 @@
+================================================================================
+ RAPPORT DE SCAN RÉSEAU - SCANALL
+ Date : 2026-10-24 01:34:14  |  Sous-réseau : 192.168.1.0/24  |  Durée : 14.04s
+ Appareils trouvés : 35  |  Total ports ouverts : 0
+================================================================================
+
+[192.168.1.2] - C510W.lan (🔌 Appareil Connecté)
+  MAC : cc:ba:bd:9c:95:49  |  Fabricant : Fabricant inconnu  |  Latence : 139.76ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.10] - Host-005.lan (🔌 Appareil Connecté)
+  MAC : e4:b0:63:80:d0:e0  |  Fabricant : Fabricant inconnu  |  Latence : 126.12ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.18] - BRN30055C16D87D (🖨️ Imprimante / Périphérique HP)
+  MAC : 30:05:5c:16:d8:7d  |  Fabricant : Brother Industries  |  Latence : 23.88ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.25] - Host-003.lan (🔌 Appareil Connecté)
+  MAC : 48:e7:da:83:e3:04  |  Fabricant : Fabricant inconnu  |  Latence : 134.88ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.27] - Climjeu.lan (🔌 Appareil Connecté)
+  MAC : c4:ac:59:c9:be:06  |  Fabricant : Fabricant inconnu  |  Latence : 134.51ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.29] - Samsung-Dryer.lan (🔌 Appareil Connecté)
+  MAC : 1c:e8:9e:4f:8b:70  |  Fabricant : Fabricant inconnu  |  Latence : 130.97ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.31] - Climcuisine.lan (🔌 Appareil Connecté)
+  MAC : c4:ac:59:c3:32:20  |  Fabricant : Fabricant inconnu  |  Latence : 1141.64ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.32] - Host-006.lan (🔌 Appareil Connecté)
+  MAC : 30:1b:97:32:6a:52  |  Fabricant : Fabricant inconnu  |  Latence : 128.19ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.34] - Aurelien.lan (🔌 Appareil Connecté)
+  MAC : 88:b9:45:51:89:bf  |  Fabricant : Fabricant inconnu  |  Latence : 135.56ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.44] - Samsung-Washer.lan (🔌 Appareil Connecté)
+  MAC : 50:fd:d5:a1:4d:80  |  Fabricant : Fabricant inconnu  |  Latence : 128.68ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.51] - Host-004.lan (🔌 Appareil Connecté)
+  MAC : 44:87:63:cb:b8:a7  |  Fabricant : Fabricant inconnu  |  Latence : 129.31ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.52] - Climjules.lan (🔌 Appareil Connecté)
+  MAC : c4:ac:59:c9:bb:dc  |  Fabricant : Fabricant inconnu  |  Latence : 1137.17ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.74] - SoundTouch-cuisine.lan (🔌 Appareil Connecté)
+  MAC : 30:45:11:61:d6:d8  |  Fabricant : Fabricant inconnu  |  Latence : 136.62ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.76] - iRobot-22DF792A9E634DFE9C5671FCBF676718.lan (🔌 Appareil Connecté)
+  MAC : 50:14:79:de:94:52  |  Fabricant : Fabricant inconnu  |  Latence : 136.0ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.79] - Climsalon.lan (🔌 Appareil Connecté)
+  MAC : c4:ac:59:c3:32:50  |  Fabricant : Fabricant inconnu  |  Latence : 135.76ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.88] - Climarthur.lan (🔌 Appareil Connecté)
+  MAC : c4:ac:59:ca:29:6a  |  Fabricant : Fabricant inconnu  |  Latence : 1140.67ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.100] - AppleTV.lan (🔌 Appareil Connecté)
+  MAC : 8c:26:aa:da:d4:93  |  Fabricant : Fabricant inconnu  |  Latence : 14.49ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.101] - RE330.lan (🔌 Appareil Connecté)
+  MAC : 98:03:8e:ab:bb:a2  |  Fabricant : Fabricant inconnu  |  Latence : 14.77ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.103] - DESKTOP-OOO10NH.lan (📺 Smart TV / Écran Connecté (LG))
+  MAC : 20:bd:1d:d4:75:ab  |  Fabricant : LG Electronics  |  Latence : 0.83ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.105] - Denon-AVR-X2800H.lan (🔌 Appareil Connecté)
+  MAC : 00:06:78:ce:e5:8e  |  Fabricant : Fabricant inconnu  |  Latence : 14.15ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.107] - TYDOM-04BDA2.lan (🔌 Appareil Connecté)
+  MAC : 00:1a:25:04:bd:a2  |  Fabricant : Fabricant inconnu  |  Latence : 14.08ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.109] - TYDOM-055557.lan (🔌 Appareil Connecté)
+  MAC : 00:1a:25:05:55:57  |  Fabricant : Fabricant inconnu  |  Latence : 13.54ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.134] - DS218REYMOND.lan (💻 Ordinateur Windows)
+  MAC : 90:09:d0:0f:ea:9a  |  Fabricant : Fabricant inconnu  |  Latence : 14.61ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.135] - Host-001.lan (🔌 Appareil Connecté)
+  MAC : 44:87:63:cb:be:34  |  Fabricant : Fabricant inconnu  |  Latence : 137.37ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.136] - lwip0.lan (🔌 Appareil Connecté)
+  MAC : d0:ba:e4:8a:d8:fa  |  Fabricant : Fabricant inconnu  |  Latence : 137.54ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.144] - iPhone-dElodie.lan (🔌 Appareil Connecté)
+  MAC : d4:ff:1a:c9:02:d2  |  Fabricant : Fabricant inconnu  |  Latence : 139.8ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.149] - Host-002.lan (🔌 Appareil Connecté)
+  MAC : 30:1b:97:3e:7b:37  |  Fabricant : Fabricant inconnu  |  Latence : 137.33ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.152] - Bose-SoundTouch-64CA4A.lan (🔌 Appareil Connecté)
+  MAC : f0:c7:7f:9d:28:04  |  Fabricant : Fabricant inconnu  |  Latence : 137.17ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.162] - Climparentale.lan (🔌 Appareil Connecté)
+  MAC : c4:ac:59:c9:bd:48  |  Fabricant : Fabricant inconnu  |  Latence : 1143.72ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.164] - DESKTOP-JT4JUP5.lan (💻 Ordinateur Windows)
+  MAC : 8c:16:45:95:a1:a3  |  Fabricant : Intel / Lenovo  |  Latence : 0.31ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.173] - ia01.lan (🔌 Appareil Connecté)
+  MAC : a0:cd:f3:bc:44:17  |  Fabricant : Fabricant inconnu  |  Latence : 136.42ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.177] - Climami.lan (🔌 Appareil Connecté)
+  MAC : c4:ac:59:bd:f7:6c  |  Fabricant : Fabricant inconnu  |  Latence : 1142.32ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.178] - OMLET_3cdc756b0f44.lan (🔌 Appareil Connecté)
+  MAC : 3c:dc:75:6b:0f:44  |  Fabricant : Fabricant inconnu  |  Latence : 137.69ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.250] - Sans nom (🔌 Appareil Connecté)
+  MAC : b8:fb:b3:0e:6c:68  |  Fabricant : Fabricant inconnu  |  Latence : 14.91ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.254] - bbox.lan (🔌 Appareil Connecté)
+  MAC : 94:98:8f:1f:71:65  |  Fabricant : Fabricant inconnu  |  Latence : 14.58ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------

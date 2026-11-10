@@ -1,0 +1,13 @@
+﻿IP;MAC;Fabricant;Nom_Hote;NetBIOS;Categorie;Latence_ms;Port;Service;Application;Version;Titre_Web;Banniere
+192.168.1.17;68:a3:78:53:11:da;Freebox SAS;;;🌐 Routeur / Box Internet;137.93;;;Aucun port ouvert;;;
+192.168.1.18;52:ff:e9:ad:84:9a;Adresse Privée / Aléatoire (iOS/Android/PC);iphone5.home;;📱 Smartphone / Appareil Mobile (MAC Privée);2158.37;;;Aucun port ouvert;;;
+192.168.1.25;f8:b9:5a:93:73:b7;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);132.25;;;Aucun port ouvert;;;
+192.168.1.35;6e:7c:67:e7:b7:4c;Adresse Privée / Aléatoire (iOS/Android/PC);;;📱 Smartphone / Appareil Mobile (MAC Privée);130.04;;;Aucun port ouvert;;;
+192.168.1.46;f8:b9:5a:a2:61:72;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);147.18;;;Aucun port ouvert;;;
+192.168.1.66;dc:03:98:3a:7e:b2;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);139.05;;;Aucun port ouvert;;;
+192.168.1.91;dc:03:98:3a:7e:92;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);139.45;;;Aucun port ouvert;;;
+192.168.1.116;9c:f3:87:b0:40:2c;Google (Nest / Home / Chromecast);macbook-air-de-aurelien.home;;📺 Passerelle Multimédia / Streaming;29.6;;;Aucun port ouvert;;;
+192.168.1.118;dc:03:98:3a:85:15;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);137.8;;;Aucun port ouvert;;;
+192.168.1.144;f8:b9:5a:ca:7c:e8;LG Innotek;;;📺 Smart TV / Écran Connecté (LG);139.61;;;Aucun port ouvert;;;
+192.168.1.164;8c:16:45:95:a1:a3;Intel / Lenovo;DESKTOP-JT4JUP5.home;;💻 Ordinateur Windows;0.11;;;Aucun port ouvert;;;
+192.168.1.254;68:a3:78:5f:3c:47;Freebox SAS;;;🌐 Routeur / Box Internet;30.41;;;Aucun port ouvert;;;

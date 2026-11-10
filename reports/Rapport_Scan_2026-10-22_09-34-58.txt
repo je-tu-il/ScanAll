@@ -1,0 +1,54 @@
+================================================================================
+ RAPPORT DE SCAN RÉSEAU - SCANALL
+ Date : 2026-10-22 09:34:58  |  Sous-réseau : 192.168.1.0/24  |  Durée : 21.07s
+ Appareils trouvés : 12  |  Total ports ouverts : 0
+================================================================================
+
+[192.168.1.17] - Sans nom (🌐 Routeur / Box Internet)
+  MAC : 68:a3:78:53:11:da  |  Fabricant : Freebox SAS  |  Latence : 137.93ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.18] - iphone5.home (📱 Smartphone / Appareil Mobile (MAC Privée))
+  MAC : 52:ff:e9:ad:84:9a  |  Fabricant : Adresse Privée / Aléatoire (iOS/Android/PC)  |  Latence : 2158.37ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.25] - Sans nom (📺 Smart TV / Écran Connecté (LG))
+  MAC : f8:b9:5a:93:73:b7  |  Fabricant : LG Innotek  |  Latence : 132.25ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.35] - Sans nom (📱 Smartphone / Appareil Mobile (MAC Privée))
+  MAC : 6e:7c:67:e7:b7:4c  |  Fabricant : Adresse Privée / Aléatoire (iOS/Android/PC)  |  Latence : 130.04ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.46] - Sans nom (📺 Smart TV / Écran Connecté (LG))
+  MAC : f8:b9:5a:a2:61:72  |  Fabricant : LG Innotek  |  Latence : 147.18ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.66] - Sans nom (📺 Smart TV / Écran Connecté (LG))
+  MAC : dc:03:98:3a:7e:b2  |  Fabricant : LG Innotek  |  Latence : 139.05ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.91] - Sans nom (📺 Smart TV / Écran Connecté (LG))
+  MAC : dc:03:98:3a:7e:92  |  Fabricant : LG Innotek  |  Latence : 139.45ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.116] - macbook-air-de-aurelien.home (📺 Passerelle Multimédia / Streaming)
+  MAC : 9c:f3:87:b0:40:2c  |  Fabricant : Google (Nest / Home / Chromecast)  |  Latence : 29.6ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.118] - Sans nom (📺 Smart TV / Écran Connecté (LG))
+  MAC : dc:03:98:3a:85:15  |  Fabricant : LG Innotek  |  Latence : 137.8ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.144] - Sans nom (📺 Smart TV / Écran Connecté (LG))
+  MAC : f8:b9:5a:ca:7c:e8  |  Fabricant : LG Innotek  |  Latence : 139.61ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.164] - DESKTOP-JT4JUP5.home (💻 Ordinateur Windows)
+  MAC : 8c:16:45:95:a1:a3  |  Fabricant : Intel / Lenovo  |  Latence : 0.11ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.254] - Sans nom (🌐 Routeur / Box Internet)
+  MAC : 68:a3:78:5f:3c:47  |  Fabricant : Freebox SAS  |  Latence : 30.41ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------

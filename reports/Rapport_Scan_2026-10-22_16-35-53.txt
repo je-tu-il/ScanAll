@@ -1,0 +1,84 @@
+================================================================================
+ RAPPORT DE SCAN RÉSEAU - SCANALL
+ Date : 2026-10-22 16:35:53  |  Sous-réseau : 192.168.1.0/24  |  Durée : 342.63s
+ Appareils trouvés : 15  |  Total ports ouverts : 18
+================================================================================
+
+[192.168.1.13] - Sans nom (🔌 Appareil Connecté)
+  MAC : d4:f0:57:1a:f8:61  |  Fabricant : Fabricant inconnu  |  Latence : 124.68ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.16] - DESKTOP-JT4JUP5.home (📺 Smart TV / Écran Connecté (LG))
+  MAC : 20:bd:1d:d4:75:ab  |  Fabricant : LG Electronics  |  Latence : 0.16ms
+  Ports ouverts & Logiciels :
+    - Port 135/TCP : MSRPC (Microsoft RPC) [MSRPC (Microsoft RPC)]
+    - Port 139/TCP : NetBIOS Session [NetBIOS Session]
+    - Port 445/TCP : SMB (Microsoft File Sharing) [SMB (Microsoft File Sharing)]
+    - Port 8080/TCP : HTTP Web Server [HTTP] (Titre: 'Unauthorized')
+    - Port 9000/TCP : YouDlp Dashboard [HTTP] (Titre: 'YouDlp Dashboard')
+--------------------------------------------------------------------------------
+[192.168.1.17] - Sans nom (🌐 Routeur / Box Internet)
+  MAC : 68:a3:78:53:11:da  |  Fabricant : Freebox SAS  |  Latence : 14.78ms
+  Ports ouverts & Logiciels :
+    - Port 80/TCP : Web: nginx [HTTP] (Titre: '404 Not Found')
+    - Port 5000/TCP : Service Détecté [UPnP / Docker Registry / Synology DSM / Flask]
+    - Port 7000/TCP : AirPlay / HTTP Alt [AirPlay / HTTP Alt]
+    - Port 8080/TCP : Web: nginx [HTTP] (Titre: '404 Not Found')
+--------------------------------------------------------------------------------
+[192.168.1.18] - Sans nom (📱 Smartphone / Appareil Mobile (MAC Privée))
+  MAC : 52:ff:e9:ad:84:9a  |  Fabricant : Adresse Privée / Aléatoire (iOS/Android/PC)  |  Latence : 2161.15ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.25] - Sans nom (📺 Smart TV / Écran Connecté (LG))
+  MAC : f8:b9:5a:93:73:b7  |  Fabricant : LG Innotek  |  Latence : 135.86ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.35] - Sans nom (📱 Smartphone / Appareil Mobile (MAC Privée))
+  MAC : 6e:7c:67:e7:b7:4c  |  Fabricant : Adresse Privée / Aléatoire (iOS/Android/PC)  |  Latence : 1143.87ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.46] - Sans nom (📺 Smart TV / Écran Connecté (LG))
+  MAC : f8:b9:5a:a2:61:72  |  Fabricant : LG Innotek  |  Latence : 129.56ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.51] - Sans nom (📱 Smartphone / Appareil Mobile (MAC Privée))
+  MAC : 22:f4:90:38:16:c8  |  Fabricant : Adresse Privée / Aléatoire (iOS/Android/PC)  |  Latence : 127.81ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.66] - Sans nom (📺 Smart TV / Écran Connecté (LG))
+  MAC : dc:03:98:3a:7e:b2  |  Fabricant : LG Innotek  |  Latence : 1150.08ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.91] - Sans nom (📺 Smart TV / Écran Connecté (LG))
+  MAC : dc:03:98:3a:7e:92  |  Fabricant : LG Innotek  |  Latence : 1153.96ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.116] - Sans nom (📺 Passerelle Multimédia / Streaming)
+  MAC : 9c:f3:87:b0:40:2c  |  Fabricant : Google (Nest / Home / Chromecast)  |  Latence : 2166.39ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.118] - Sans nom (📺 Smart TV / Écran Connecté (LG))
+  MAC : dc:03:98:3a:85:15  |  Fabricant : LG Innotek  |  Latence : 1152.34ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.144] - Sans nom (📺 Smart TV / Écran Connecté (LG))
+  MAC : f8:b9:5a:ca:7c:e8  |  Fabricant : LG Innotek  |  Latence : 1139.7ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.164] - Sans nom (💻 Ordinateur Windows)
+  MAC : 8c:16:45:95:a1:a3  |  Fabricant : Intel / Lenovo  |  Latence : 0.97ms
+  Ports ouverts & Logiciels :
+    - Port 135/TCP : MSRPC (Microsoft RPC) [MSRPC (Microsoft RPC)]
+    - Port 445/TCP : SMB (Microsoft File Sharing) [SMB (Microsoft File Sharing)]
+    - Port 8080/TCP : HTTP Web Server [HTTP] (Titre: 'Unauthorized')
+    - Port 9000/TCP : YouDlp Dashboard [HTTP] (Titre: 'YouDlp Dashboard')
+--------------------------------------------------------------------------------
+[192.168.1.254] - Freebox Server (🌐 Routeur / Box Internet)
+  MAC : 68:a3:78:5f:3c:47  |  Fabricant : Freebox SAS  |  Latence : 2167.0ms
+  Ports ouverts & Logiciels :
+    - Port 53/TCP : DNS (Domain Name System) [DNS (Domain Name System)]
+    - Port 80/TCP : Freebox OS (Interface Web) | Web: nginx [HTTP] (Titre: 'Freebox OS')
+    - Port 443/TCP : Freebox OS (Interface Web) | Web: nginx [HTTPS] (Titre: 'Freebox OS')
+    - Port 445/TCP : SMB (Microsoft File Sharing) [SMB (Microsoft File Sharing)]
+    - Port 5000/TCP : Service Détecté [UPnP / Docker Registry / Synology DSM / Flask]
+--------------------------------------------------------------------------------
