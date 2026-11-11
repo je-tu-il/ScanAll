@@ -1,0 +1,2 @@
+L'interface doit mieux d'adapter a la taille de la fenetre et etre plus tolerant on peut meme pas faire demi ecran
+Simplifier l'interface  moins de texte inutile et la rendre plus apple like

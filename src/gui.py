@@ -1,15 +1,7 @@
 """
-Modern CustomTkinter GUI for ScanAll.
-Provides a simplified 3-category interface:
-1. Découverte Basique (Instant device inventory without port scan)
-2. Scan Modéré (Balanced scan of top services, apps, and versions)
-3. Mode Avancé (Customizable ports, timeout, speed, and specific target details)
-
-Features:
-- Mandatory network selection step before scanning
-- Smooth, high-precision real-time timer (100ms clock loop, no stutter)
-- Live stat counters and log feed
-- Direct one-click report opening
+Minimalist responsive CustomTkinter GUI for ScanAll.
+Provides a 3-mode interface (Découverte, Modéré, Avancé) that adapts smoothly
+from half-screen / compact windows up to full-screen displays.
 """
 
 import os
@@ -19,7 +11,7 @@ import threading
 import webbrowser
 import subprocess
 from datetime import datetime
-from typing import Optional, List
+from typing import Optional, List, Dict
 
 try:
     import customtkinter as ctk
@@ -37,6 +29,40 @@ from src.reporter import (
 )
 
 
+# Apple-inspired dark monochrome palette + subtle system accents
+PALETTE = {
+    "bg": "#1C1C1E",
+    "card": "#2C2C2E",
+    "card_inner": "#232326",
+    "recessed": "#141416",
+    "border": "#3A3A3C",
+    "text": "#F5F5F7",
+    "text_muted": "#98989D",
+    "accent": "#0A84FF",
+    "accent_hover": "#3399FF",
+    "secondary_btn": "#3A3A3C",
+    "secondary_hover": "#48484A",
+    "danger": "#FF453A",
+    "danger_hover": "#FF6961",
+    "success": "#30D158",
+    "warning": "#FF9F0A",
+}
+
+MODE_LABEL_TO_KEY = {
+    "Découverte": "decouverte",
+    "Modéré": "modere",
+    "Avancé": "avance",
+}
+
+MODE_KEY_TO_LABEL = {v: k for k, v in MODE_LABEL_TO_KEY.items()}
+
+MODE_DESCRIPTIONS = {
+    "decouverte": "Inventaire rapide des appareils sans scan de ports.",
+    "modere": "Ports courants, services et versions applicatives.",
+    "avance": "Plage de ports, timeout et concurrence personnalisés.",
+}
+
+
 class ScanAllGUI:
     def __init__(self):
         if ctk is None:
@@ -46,9 +72,10 @@ class ScanAllGUI:
         ctk.set_default_color_theme("blue")
 
         self.root = ctk.CTk()
-        self.root.title("ScanAll - Scanner Réseau & Audit de Logiciels")
-        self.root.geometry("1020x820")
-        self.root.minsize(880, 700)
+        self.root.title("ScanAll")
+        self.root.geometry("760x660")
+        self.root.minsize(420, 480)
+        self.root.configure(fg_color=PALETTE["bg"])
 
         self.scanner = NetworkScanner()
         self.scan_thread: Optional[threading.Thread] = None
@@ -61,395 +88,657 @@ class ScanAllGUI:
         # Real-time smooth timer state
         self.timer_running = False
         self.scan_start_time = 0.0
+        self._timer_after_id = None
+
+        # Layout responsiveness state
+        self._layout_mode = None
+        self._resize_after_id = None
+        self._init_layout_after_id = None
 
         # Network interfaces detected
         self.detected_ifaces = []
+        self._iface_label_to_cidr: Dict[str, str] = {}
 
         self._build_ui()
         self._load_interfaces()
+        self.root.bind("<Configure>", self._on_window_configure)
+        self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+        self._init_layout_after_id = self.root.after(20, lambda: self._apply_responsive_layout(self._get_logical_width()))
 
     def _build_ui(self):
         self.root.grid_columnconfigure(0, weight=1)
-        self.root.grid_rowconfigure(3, weight=1)
+        self.root.grid_rowconfigure(1, weight=1)
 
         # -------------------------------------------------------------
-        # 1. HEADER
+        # 1. MINIMAL HEADER
         # -------------------------------------------------------------
-        header_frame = ctk.CTkFrame(self.root, corner_radius=12, fg_color="#101728", border_width=1, border_color="#1e2c47")
-        header_frame.grid(row=0, column=0, padx=18, pady=(15, 8), sticky="ew")
+        header_frame = ctk.CTkFrame(self.root, fg_color="transparent", height=28)
+        header_frame.grid(row=0, column=0, padx=14, pady=(10, 4), sticky="ew")
         header_frame.grid_columnconfigure(0, weight=1)
 
         title_label = ctk.CTkLabel(
             header_frame,
-            text="🔍 SCANALL - AUDIT RÉSEAU & LOGICIELS",
-            font=ctk.CTkFont(size=20, weight="bold"),
-            text_color="#00e5ff"
+            text="ScanAll",
+            height=24,
+            font=ctk.CTkFont(size=19, weight="bold"),
+            text_color=PALETTE["text"],
         )
-        title_label.grid(row=0, column=0, padx=20, pady=(12, 2), sticky="w")
+        title_label.grid(row=0, column=0, sticky="w")
 
-        subtitle_label = ctk.CTkLabel(
+        self.lbl_target_pill = ctk.CTkLabel(
             header_frame,
-            text="Découvrez tous les appareils, identifiez les ports ouverts et détectez les applications et versions.",
-            font=ctk.CTkFont(size=12),
-            text_color="#8b9bb4"
+            text="● En attente",
+            height=24,
+            font=ctk.CTkFont(family="Consolas", size=11),
+            text_color=PALETTE["success"],
+            fg_color=PALETTE["card"],
+            corner_radius=12,
+            padx=10,
+            pady=2,
         )
-        subtitle_label.grid(row=1, column=0, padx=20, pady=(0, 12), sticky="w")
+        self.lbl_target_pill.grid(row=0, column=1, sticky="e")
 
         # -------------------------------------------------------------
-        # 2. MAIN CONFIGURATION (NETWORK & 3 CATEGORIES)
+        # SCROLLABLE BODY (Fills full window when tall, scrolls when small)
         # -------------------------------------------------------------
-        main_config_frame = ctk.CTkFrame(self.root, corner_radius=12, fg_color="#131b2e", border_width=1, border_color="#233354")
-        main_config_frame.grid(row=1, column=0, padx=18, pady=6, sticky="ew")
-        main_config_frame.grid_columnconfigure(1, weight=1)
-
-        # SECTION 1: NETWORK SELECTION
-        lbl_step1 = ctk.CTkLabel(
-            main_config_frame,
-            text="🌐 1. Choisissez le Réseau à Analyser :",
-            font=ctk.CTkFont(size=14, weight="bold"),
-            text_color="#64b5f6"
+        self.scroll_body = ctk.CTkScrollableFrame(
+            self.root,
+            fg_color="transparent",
+            scrollbar_fg_color=PALETTE["bg"],
+            scrollbar_button_color=PALETTE["secondary_btn"],
+            scrollbar_button_hover_color=PALETTE["secondary_hover"],
         )
-        lbl_step1.grid(row=0, column=0, columnspan=3, padx=18, pady=(12, 6), sticky="w")
+        self.scroll_body.grid(row=1, column=0, padx=8, pady=0, sticky="nsew")
+        self.scroll_body.grid_columnconfigure(0, weight=1)
+        self.scroll_body.grid_rowconfigure(2, weight=1)
+        self.scroll_body._parent_canvas.bind("<Configure>", self._sync_scroll_body_height, add="+")
 
-        net_row_frame = ctk.CTkFrame(main_config_frame, fg_color="transparent")
-        net_row_frame.grid(row=1, column=0, columnspan=3, padx=18, pady=(0, 12), sticky="ew")
-        net_row_frame.grid_columnconfigure(1, weight=1)
+        # -------------------------------------------------------------
+        # 2. CONFIGURATION CARD (NETWORK, MODE, ADVANCED, LAUNCH)
+        # -------------------------------------------------------------
+        self.config_card = ctk.CTkFrame(
+            self.scroll_body,
+            corner_radius=12,
+            fg_color=PALETTE["card"],
+            border_width=1,
+            border_color=PALETTE["border"],
+        )
+        self.config_card.grid(row=0, column=0, padx=6, pady=(2, 4), sticky="ew")
+        self.config_card.grid_columnconfigure(0, weight=1)
 
-        self.net_choice_var = ctk.StringVar(value="auto")
+        # Section: Réseau
+        lbl_net = ctk.CTkLabel(
+            self.config_card,
+            text="Réseau",
+            height=18,
+            font=ctk.CTkFont(size=11, weight="bold"),
+            text_color=PALETTE["text_muted"],
+        )
+        lbl_net.grid(row=0, column=0, padx=12, pady=(8, 3), sticky="w")
+
+        self.net_container = ctk.CTkFrame(self.config_card, fg_color="transparent")
+        self.net_container.grid(row=1, column=0, padx=12, pady=(0, 6), sticky="ew")
+
         self.cidr_var = ctk.StringVar(value="")
+        self.cidr_var.trace_add("write", self._on_cidr_changed)
+
+        self.iface_group = ctk.CTkFrame(self.net_container, fg_color="transparent")
+        self.iface_group.grid_columnconfigure(0, weight=1)
 
         self.iface_menu = ctk.CTkOptionMenu(
-            net_row_frame,
-            values=["Recherche des cartes réseau..."],
+            self.iface_group,
+            values=["Détection..."],
             command=self._on_iface_menu_selected,
-            width=360,
-            font=ctk.CTkFont(size=13)
+            width=120,
+            height=28,
+            corner_radius=8,
+            fg_color=PALETTE["card_inner"],
+            button_color=PALETTE["secondary_btn"],
+            button_hover_color=PALETTE["secondary_hover"],
+            text_color=PALETTE["text"],
+            font=ctk.CTkFont(size=12),
         )
-        self.iface_menu.grid(row=0, column=0, padx=(0, 10), pady=4, sticky="w")
+        self.iface_menu.grid(row=0, column=0, sticky="ew")
 
         self.btn_refresh_iface = ctk.CTkButton(
-            net_row_frame,
-            text="🔄 Actualiser",
-            width=90,
-            command=self._load_interfaces
+            self.iface_group,
+            text="↻",
+            width=30,
+            height=28,
+            corner_radius=8,
+            fg_color=PALETTE["secondary_btn"],
+            hover_color=PALETTE["secondary_hover"],
+            text_color=PALETTE["text"],
+            font=ctk.CTkFont(size=13, weight="bold"),
+            command=self._load_interfaces,
         )
-        self.btn_refresh_iface.grid(row=0, column=1, padx=(0, 10), pady=4, sticky="w")
+        self.btn_refresh_iface.grid(row=0, column=1, padx=(6, 0))
 
-        # Custom network input
         self.custom_net_entry = ctk.CTkEntry(
-            net_row_frame,
+            self.net_container,
             textvariable=self.cidr_var,
-            placeholder_text="Ou entrez une IP/CIDR (ex: 192.168.1.0/24)",
-            width=260,
-            font=ctk.CTkFont(size=13)
+            placeholder_text="IP / CIDR personnalisé",
+            width=120,
+            height=28,
+            corner_radius=8,
+            fg_color=PALETTE["recessed"],
+            border_color=PALETTE["border"],
+            text_color=PALETTE["text"],
+            font=ctk.CTkFont(family="Consolas", size=12),
         )
-        self.custom_net_entry.grid(row=0, column=2, padx=(0, 10), pady=4, sticky="w")
 
-        self.lbl_selected_net_badge = ctk.CTkLabel(
-            net_row_frame,
-            text="🟢 Cible : En attente...",
-            font=ctk.CTkFont(size=12, weight="bold"),
-            text_color="#00e676"
+        # Hairline divider
+        sep = ctk.CTkFrame(self.config_card, height=1, fg_color=PALETTE["border"])
+        sep.grid(row=2, column=0, padx=12, pady=2, sticky="ew")
+
+        # Section: Mode (Segmented Control)
+        lbl_mode = ctk.CTkLabel(
+            self.config_card,
+            text="Mode",
+            height=18,
+            font=ctk.CTkFont(size=11, weight="bold"),
+            text_color=PALETTE["text_muted"],
         )
-        self.lbl_selected_net_badge.grid(row=0, column=3, padx=5, pady=4, sticky="e")
-
-        # Separator line
-        sep1 = ctk.CTkFrame(main_config_frame, height=1, fg_color="#1e2c47")
-        sep1.grid(row=2, column=0, columnspan=3, padx=18, pady=4, sticky="ew")
-
-        # SECTION 2: 3 CATEGORIES SELECTOR
-        lbl_step2 = ctk.CTkLabel(
-            main_config_frame,
-            text="⚡ 2. Sélectionnez la Catégorie de Scan :",
-            font=ctk.CTkFont(size=14, weight="bold"),
-            text_color="#64b5f6"
-        )
-        lbl_step2.grid(row=3, column=0, columnspan=3, padx=18, pady=(10, 8), sticky="w")
-
-        cat_frame = ctk.CTkFrame(main_config_frame, fg_color="transparent")
-        cat_frame.grid(row=4, column=0, columnspan=3, padx=18, pady=(0, 12), sticky="ew")
-        cat_frame.grid_columnconfigure((0, 1, 2), weight=1)
+        lbl_mode.grid(row=3, column=0, padx=12, pady=(4, 2), sticky="w")
 
         self.category_var = ctk.StringVar(value="modere")
-
-        # Category 1: Découverte Basique
-        self.card_decouverte = ctk.CTkRadioButton(
-            cat_frame,
-            text="📱 Découverte Basique\n(1 clic, liste tous les appareils en 2s)",
-            variable=self.category_var,
-            value="decouverte",
-            font=ctk.CTkFont(size=13, weight="bold"),
-            command=self._on_category_changed
+        self.mode_segment = ctk.CTkSegmentedButton(
+            self.config_card,
+            values=list(MODE_LABEL_TO_KEY.keys()),
+            command=self._on_segment_selected,
+            height=28,
+            corner_radius=8,
+            fg_color=PALETTE["recessed"],
+            selected_color=PALETTE["accent"],
+            selected_hover_color=PALETTE["accent_hover"],
+            unselected_color=PALETTE["recessed"],
+            unselected_hover_color=PALETTE["card_inner"],
+            text_color=PALETTE["text"],
+            font=ctk.CTkFont(size=12, weight="bold"),
         )
-        self.card_decouverte.grid(row=0, column=0, padx=8, pady=6, sticky="w")
+        self.mode_segment.set("Modéré")
+        self.mode_segment.grid(row=4, column=0, padx=12, pady=(0, 3), sticky="ew")
 
-        # Category 2: Scan Modéré
-        self.card_modere = ctk.CTkRadioButton(
-            cat_frame,
-            text="⚖️ Scan Modéré\n(Ports courants, logiciels & versions)",
-            variable=self.category_var,
-            value="modere",
-            font=ctk.CTkFont(size=13, weight="bold"),
-            command=self._on_category_changed
+        self.lbl_mode_desc = ctk.CTkLabel(
+            self.config_card,
+            text=MODE_DESCRIPTIONS["modere"],
+            height=16,
+            font=ctk.CTkFont(size=11),
+            text_color=PALETTE["text_muted"],
+            anchor="w",
+            justify="left",
         )
-        self.card_modere.grid(row=0, column=1, padx=8, pady=6, sticky="w")
+        self.lbl_mode_desc.grid(row=5, column=0, padx=12, pady=(0, 4), sticky="ew")
 
-        # Category 3: Mode Avancé
-        self.card_avance = ctk.CTkRadioButton(
-            cat_frame,
-            text="🔬 Mode Avancé\n(Plage de ports, vitesse & options)",
-            variable=self.category_var,
-            value="avance",
-            font=ctk.CTkFont(size=13, weight="bold"),
-            command=self._on_category_changed
+        # Collapsible Advanced Panel
+        self.advanced_panel = ctk.CTkFrame(
+            self.config_card,
+            fg_color=PALETTE["card_inner"],
+            corner_radius=8,
+            border_width=1,
+            border_color=PALETTE["border"],
         )
-        self.card_avance.grid(row=0, column=2, padx=8, pady=6, sticky="w")
-
-        # SECTION 3: ADVANCED DETAILS PANEL (Collapsible)
-        self.advanced_panel = ctk.CTkFrame(main_config_frame, fg_color="#0e1525", corner_radius=10, border_width=1, border_color="#233354")
-        # Hidden by default, displayed when 'avance' is selected
         self._build_advanced_panel()
 
-        # ACTION ROW: Auto-open checkbox + Big Launch Button
-        bottom_config_frame = ctk.CTkFrame(main_config_frame, fg_color="transparent")
-        bottom_config_frame.grid(row=6, column=0, columnspan=3, padx=18, pady=(8, 14), sticky="ew")
-        bottom_config_frame.grid_columnconfigure(0, weight=1)
+        # Action Row
+        self.action_row = ctk.CTkFrame(self.config_card, fg_color="transparent")
+        self.action_row.grid(row=7, column=0, padx=12, pady=(2, 10), sticky="ew")
+        self.action_row.grid_columnconfigure(0, weight=1)
 
         self.auto_open_var = ctk.BooleanVar(value=True)
-        chk_open = ctk.CTkCheckBox(
-            bottom_config_frame,
-            text="Ouvrir automatiquement le rapport HTML dans le navigateur à la fin",
+        self.chk_open = ctk.CTkSwitch(
+            self.action_row,
+            text="Ouvrir le rapport",
             variable=self.auto_open_var,
-            font=ctk.CTkFont(size=12)
+            font=ctk.CTkFont(size=12),
+            text_color=PALETTE["text"],
+            progress_color=PALETTE["accent"],
+            button_color=PALETTE["text"],
         )
-        chk_open.pack(side="left", padx=(0, 10))
+        self.chk_open.grid(row=0, column=0, sticky="w", pady=2)
 
         self.btn_scan = ctk.CTkButton(
-            bottom_config_frame,
-            text="🚀 LANCER LE SCAN",
-            font=ctk.CTkFont(size=15, weight="bold"),
-            fg_color="#00c853",
-            hover_color="#00e676",
-            text_color="#000",
-            height=42,
-            width=220,
-            command=self.toggle_scan
+            self.action_row,
+            text="Lancer le scan",
+            font=ctk.CTkFont(size=13, weight="bold"),
+            fg_color=PALETTE["accent"],
+            hover_color=PALETTE["accent_hover"],
+            text_color="#FFFFFF",
+            corner_radius=8,
+            height=32,
+            width=136,
+            command=self.toggle_scan,
         )
-        self.btn_scan.pack(side="right")
+        self.btn_scan.grid(row=0, column=1, sticky="e", padx=(8, 0))
 
         # -------------------------------------------------------------
-        # 3. LIVE STATS & SMOOTH CLOCK BAR
+        # 3. PROGRESS & METRICS CARD
         # -------------------------------------------------------------
-        stats_frame = ctk.CTkFrame(self.root, corner_radius=12, fg_color="#131b2e", border_width=1, border_color="#233354")
-        stats_frame.grid(row=2, column=0, padx=18, pady=6, sticky="ew")
+        stats_frame = ctk.CTkFrame(
+            self.scroll_body,
+            corner_radius=12,
+            fg_color=PALETTE["card"],
+            border_width=1,
+            border_color=PALETTE["border"],
+        )
+        stats_frame.grid(row=1, column=0, padx=6, pady=4, sticky="ew")
         stats_frame.grid_columnconfigure((0, 1, 2), weight=1)
 
-        self.progress_bar = ctk.CTkProgressBar(stats_frame, height=12)
+        self.progress_bar = ctk.CTkProgressBar(
+            stats_frame,
+            height=6,
+            corner_radius=3,
+            fg_color=PALETTE["recessed"],
+            progress_color=PALETTE["accent"],
+        )
         self.progress_bar.set(0)
-        self.progress_bar.grid(row=0, column=0, columnspan=3, padx=18, pady=(12, 6), sticky="ew")
+        self.progress_bar.grid(row=0, column=0, columnspan=3, padx=12, pady=(8, 4), sticky="ew")
 
-        self.lbl_status = ctk.CTkLabel(stats_frame, text="Prêt. Choisissez le réseau et cliquez sur Lancer le Scan.", font=ctk.CTkFont(size=13), text_color="#00e5ff")
-        self.lbl_status.grid(row=1, column=0, columnspan=3, padx=18, pady=(0, 8), sticky="w")
+        self.lbl_status = ctk.CTkLabel(
+            stats_frame,
+            text="Prêt",
+            height=18,
+            font=ctk.CTkFont(size=11),
+            text_color=PALETTE["text_muted"],
+            anchor="w",
+            justify="left",
+        )
+        self.lbl_status.grid(row=1, column=0, columnspan=3, padx=12, pady=(0, 4), sticky="ew")
 
-        self.lbl_stat_devices = ctk.CTkLabel(stats_frame, text="📱 Appareils détectés : 0", font=ctk.CTkFont(size=13, weight="bold"))
-        self.lbl_stat_devices.grid(row=2, column=0, padx=18, pady=(0, 12), sticky="w")
+        self.lbl_stat_devices = ctk.CTkLabel(
+            stats_frame,
+            text="Appareils : 0",
+            height=20,
+            font=ctk.CTkFont(size=12, weight="bold"),
+            text_color=PALETTE["text"],
+        )
+        self.lbl_stat_devices.grid(row=2, column=0, padx=12, pady=(0, 8), sticky="w")
 
-        self.lbl_stat_ports = ctk.CTkLabel(stats_frame, text="⚡ Ports ouverts : 0", font=ctk.CTkFont(size=13, weight="bold"), text_color="#69f0ae")
-        self.lbl_stat_ports.grid(row=2, column=1, padx=18, pady=(0, 12), sticky="w")
+        self.lbl_stat_ports = ctk.CTkLabel(
+            stats_frame,
+            text="Ports : 0",
+            height=20,
+            font=ctk.CTkFont(size=12, weight="bold"),
+            text_color=PALETTE["success"],
+        )
+        self.lbl_stat_ports.grid(row=2, column=1, padx=6, pady=(0, 8), sticky="ew")
 
-        # Live Real-Time Clock
-        self.lbl_stat_time = ctk.CTkLabel(stats_frame, text="⏱️ Temps écoulé : 00.0s", font=ctk.CTkFont(size=13, weight="bold"), text_color="#82b1ff")
-        self.lbl_stat_time.grid(row=2, column=2, padx=18, pady=(0, 12), sticky="e")
+        self.lbl_stat_time = ctk.CTkLabel(
+            stats_frame,
+            text="00.0s",
+            height=20,
+            font=ctk.CTkFont(family="Consolas", size=12, weight="bold"),
+            text_color=PALETTE["text_muted"],
+        )
+        self.lbl_stat_time.grid(row=2, column=2, padx=12, pady=(0, 8), sticky="e")
 
         # -------------------------------------------------------------
-        # 4. LIVE LOG CONSOLE
+        # 4. ACTIVITY LOG CARD
         # -------------------------------------------------------------
-        log_frame = ctk.CTkFrame(self.root, corner_radius=12, fg_color="#131b2e", border_width=1, border_color="#233354")
-        log_frame.grid(row=3, column=0, padx=18, pady=6, sticky="nsew")
-        log_frame.grid_columnconfigure(0, weight=1)
-        log_frame.grid_rowconfigure(1, weight=1)
+        self.log_frame = ctk.CTkFrame(
+            self.scroll_body,
+            corner_radius=12,
+            fg_color=PALETTE["card"],
+            border_width=1,
+            border_color=PALETTE["border"],
+        )
+        self.log_frame.grid(row=2, column=0, padx=6, pady=(4, 2), sticky="nsew")
+        self.log_frame.grid_columnconfigure(0, weight=1)
+        self.log_frame.grid_rowconfigure(1, weight=1)
 
-        log_title = ctk.CTkLabel(log_frame, text="Journal d'activité en direct :", font=ctk.CTkFont(size=12, weight="bold"))
-        log_title.grid(row=0, column=0, padx=15, pady=(8, 2), sticky="w")
+        log_title = ctk.CTkLabel(
+            self.log_frame,
+            text="Activité",
+            height=18,
+            font=ctk.CTkFont(size=11, weight="bold"),
+            text_color=PALETTE["text_muted"],
+        )
+        log_title.grid(row=0, column=0, padx=12, pady=(6, 2), sticky="w")
 
         self.log_textbox = ctk.CTkTextbox(
-            log_frame,
-            font=ctk.CTkFont(family="Consolas", size=12),
-            fg_color="#090d16",
-            text_color="#a5b4fc"
+            self.log_frame,
+            height=110,
+            corner_radius=8,
+            font=ctk.CTkFont(family="Consolas", size=11),
+            fg_color=PALETTE["recessed"],
+            text_color="#D1D1D6",
         )
-        self.log_textbox.grid(row=1, column=0, padx=15, pady=(0, 12), sticky="nsew")
+        self.log_textbox.grid(row=1, column=0, padx=10, pady=(0, 8), sticky="nsew")
 
         # -------------------------------------------------------------
         # 5. BOTTOM ACTION BAR
         # -------------------------------------------------------------
-        action_frame = ctk.CTkFrame(self.root, fg_color="transparent")
-        action_frame.grid(row=4, column=0, padx=18, pady=(4, 15), sticky="ew")
-
-        self.btn_open_report = ctk.CTkButton(
-            action_frame,
-            text="🌐 Ouvrir le Rapport HTML",
-            font=ctk.CTkFont(size=13, weight="bold"),
-            fg_color="#1c2b4a",
-            hover_color="#2979ff",
-            state="disabled",
-            command=self.open_html_report
-        )
-        self.btn_open_report.pack(side="right", padx=(10, 0))
-
-        self.btn_open_json = ctk.CTkButton(
-            action_frame,
-            text="💾 Fichier JSON",
-            font=ctk.CTkFont(size=13),
-            fg_color="#1c2b4a",
-            hover_color="#37474f",
-            state="disabled",
-            command=self.open_json_file
-        )
-        self.btn_open_json.pack(side="right", padx=(10, 0))
+        self.bottom_bar = ctk.CTkFrame(self.root, fg_color="transparent")
+        self.bottom_bar.grid(row=2, column=0, padx=14, pady=(4, 10), sticky="ew")
 
         self.btn_open_folder = ctk.CTkButton(
-            action_frame,
-            text="📁 Dossier des Rapports",
-            font=ctk.CTkFont(size=13),
-            fg_color="#1c2b4a",
-            hover_color="#37474f",
-            command=self.open_reports_folder
+            self.bottom_bar,
+            text="Dossier",
+            height=30,
+            width=90,
+            corner_radius=8,
+            font=ctk.CTkFont(size=12),
+            fg_color=PALETTE["secondary_btn"],
+            hover_color=PALETTE["secondary_hover"],
+            text_color=PALETTE["text"],
+            command=self.open_reports_folder,
         )
-        self.btn_open_folder.pack(side="right", padx=(10, 0))
+
+        self.btn_open_json = ctk.CTkButton(
+            self.bottom_bar,
+            text="JSON",
+            height=30,
+            width=80,
+            corner_radius=8,
+            font=ctk.CTkFont(size=12),
+            fg_color=PALETTE["secondary_btn"],
+            hover_color=PALETTE["secondary_hover"],
+            text_color=PALETTE["text"],
+            state="disabled",
+            command=self.open_json_file,
+        )
+
+        self.btn_open_report = ctk.CTkButton(
+            self.bottom_bar,
+            text="Rapport HTML",
+            height=30,
+            width=130,
+            corner_radius=8,
+            font=ctk.CTkFont(size=12, weight="bold"),
+            fg_color=PALETTE["secondary_btn"],
+            hover_color=PALETTE["accent"],
+            text_color=PALETTE["text"],
+            state="disabled",
+            command=self.open_html_report,
+        )
 
     def _build_advanced_panel(self):
-        """Constructs the collapsible advanced details panel."""
-        self.advanced_panel.grid_columnconfigure((0, 1, 2, 3), weight=1)
+        """Constructs the compact collapsible advanced options panel."""
+        self.advanced_panel.grid_columnconfigure(0, weight=1)
 
-        lbl_adv_title = ctk.CTkLabel(
-            self.advanced_panel,
-            text="⚙️ Détails avancés de numérisation :",
-            font=ctk.CTkFont(size=13, weight="bold"),
-            text_color="#00e5ff"
+        # Row 0: Ports + quick presets
+        ports_row = ctk.CTkFrame(self.advanced_panel, fg_color="transparent")
+        ports_row.grid(row=0, column=0, padx=10, pady=(6, 3), sticky="ew")
+        ports_row.grid_columnconfigure(1, weight=1)
+
+        lbl_ports = ctk.CTkLabel(
+            ports_row,
+            text="Ports",
+            height=18,
+            font=ctk.CTkFont(size=11, weight="bold"),
+            text_color=PALETTE["text_muted"],
+            width=40,
+            anchor="w",
         )
-        lbl_adv_title.grid(row=0, column=0, columnspan=4, padx=14, pady=(10, 8), sticky="w")
-
-        # 1. Ports specification
-        lbl_ports = ctk.CTkLabel(self.advanced_panel, text="Ports à tester :", font=ctk.CTkFont(size=12, weight="bold"))
-        lbl_ports.grid(row=1, column=0, padx=(14, 6), pady=4, sticky="w")
+        lbl_ports.grid(row=0, column=0, padx=(0, 4), sticky="w")
 
         self.adv_ports_var = ctk.StringVar(value="80,443,8080,9000,3389,22,445")
         self.entry_adv_ports = ctk.CTkEntry(
-            self.advanced_panel,
+            ports_row,
             textvariable=self.adv_ports_var,
-            placeholder_text="ex: 80,443,8080 ou 1-1024",
-            width=240
+            placeholder_text="80,443 ou 1-1024",
+            width=100,
+            height=26,
+            corner_radius=6,
+            fg_color=PALETTE["recessed"],
+            border_color=PALETTE["border"],
+            text_color=PALETTE["text"],
+            font=ctk.CTkFont(family="Consolas", size=11),
         )
-        self.entry_adv_ports.grid(row=1, column=1, padx=6, pady=4, sticky="w")
+        self.entry_adv_ports.grid(row=0, column=1, sticky="ew")
 
-        # Quick port buttons
         btn_ports_1000 = ctk.CTkButton(
-            self.advanced_panel,
+            ports_row,
             text="Top 1000",
-            width=80,
-            command=lambda: self.adv_ports_var.set("top1000")
+            width=62,
+            height=26,
+            corner_radius=6,
+            fg_color=PALETTE["secondary_btn"],
+            hover_color=PALETTE["secondary_hover"],
+            font=ctk.CTkFont(size=11),
+            command=lambda: self.adv_ports_var.set("top1000"),
         )
-        btn_ports_1000.grid(row=1, column=2, padx=4, pady=4, sticky="w")
+        btn_ports_1000.grid(row=0, column=2, padx=(4, 0))
 
         btn_ports_all = ctk.CTkButton(
-            self.advanced_panel,
+            ports_row,
             text="1-1024",
-            width=70,
-            command=lambda: self.adv_ports_var.set("1-1024")
+            width=52,
+            height=26,
+            corner_radius=6,
+            fg_color=PALETTE["secondary_btn"],
+            hover_color=PALETTE["secondary_hover"],
+            font=ctk.CTkFont(size=11),
+            command=lambda: self.adv_ports_var.set("1-1024"),
         )
-        btn_ports_all.grid(row=1, column=3, padx=(4, 14), pady=4, sticky="w")
+        btn_ports_all.grid(row=0, column=3, padx=(4, 0))
 
-        # 2. Timeout and threads
-        lbl_timeout = ctk.CTkLabel(self.advanced_panel, text="Timeout par port :", font=ctk.CTkFont(size=12, weight="bold"))
-        lbl_timeout.grid(row=2, column=0, padx=(14, 6), pady=6, sticky="w")
+        # Row 1: Timeout & Threads side by side (fits easily down to 420px)
+        tuning_row = ctk.CTkFrame(self.advanced_panel, fg_color="transparent")
+        tuning_row.grid(row=1, column=0, padx=10, pady=3, sticky="ew")
+        tuning_row.grid_columnconfigure((0, 1), weight=1)
 
-        self.adv_timeout_var = ctk.StringVar(value="Auto (Adaptatif)")
-        menu_timeout = ctk.CTkOptionMenu(
-            self.advanced_panel,
+        timeout_box = ctk.CTkFrame(tuning_row, fg_color="transparent")
+        timeout_box.grid(row=0, column=0, padx=(0, 6), sticky="ew")
+        timeout_box.grid_columnconfigure(1, weight=1)
+
+        ctk.CTkLabel(
+            timeout_box,
+            text="Timeout",
+            height=18,
+            font=ctk.CTkFont(size=11, weight="bold"),
+            text_color=PALETTE["text_muted"],
+        ).grid(row=0, column=0, padx=(0, 6), sticky="w")
+
+        self.adv_timeout_var = ctk.StringVar(value="Auto")
+        ctk.CTkOptionMenu(
+            timeout_box,
             variable=self.adv_timeout_var,
-            values=["Auto (Adaptatif)", "0.8s (Très rapide)", "1.5s (Standard)", "2.5s (Prudent)"],
-            width=170
-        )
-        menu_timeout.grid(row=2, column=1, padx=6, pady=6, sticky="w")
+            values=["Auto", "0.8s", "1.5s", "2.5s"],
+            width=76,
+            height=26,
+            corner_radius=6,
+            fg_color=PALETTE["recessed"],
+            button_color=PALETTE["secondary_btn"],
+            button_hover_color=PALETTE["secondary_hover"],
+            font=ctk.CTkFont(size=11),
+        ).grid(row=0, column=1, sticky="ew")
 
-        lbl_threads = ctk.CTkLabel(self.advanced_panel, text="Concurrence (Threads) :", font=ctk.CTkFont(size=12, weight="bold"))
-        lbl_threads.grid(row=2, column=2, padx=(10, 6), pady=6, sticky="w")
+        threads_box = ctk.CTkFrame(tuning_row, fg_color="transparent")
+        threads_box.grid(row=0, column=1, padx=(6, 0), sticky="ew")
+        threads_box.grid_columnconfigure(1, weight=1)
+
+        ctk.CTkLabel(
+            threads_box,
+            text="Threads",
+            height=18,
+            font=ctk.CTkFont(size=11, weight="bold"),
+            text_color=PALETTE["text_muted"],
+        ).grid(row=0, column=0, padx=(0, 6), sticky="w")
 
         self.adv_threads_var = ctk.StringVar(value="30 threads")
-        menu_threads = ctk.CTkOptionMenu(
-            self.advanced_panel,
+        ctk.CTkOptionMenu(
+            threads_box,
             variable=self.adv_threads_var,
-            values=["15 threads (Doux)", "30 threads (Standard)", "60 threads (Rapide)"],
-            width=170
-        )
-        menu_threads.grid(row=2, column=3, padx=(4, 14), pady=6, sticky="w")
+            values=["15 threads", "30 threads", "60 threads"],
+            width=84,
+            height=26,
+            corner_radius=6,
+            fg_color=PALETTE["recessed"],
+            button_color=PALETTE["secondary_btn"],
+            button_hover_color=PALETTE["secondary_hover"],
+            font=ctk.CTkFont(size=11),
+        ).grid(row=0, column=1, sticky="ew")
 
-        # 3. Fingerprinting checkbox
+        # Row 2: Fingerprinting switch
         self.adv_fingerprint_var = ctk.BooleanVar(value=True)
-        chk_fp = ctk.CTkCheckBox(
+        chk_fp = ctk.CTkSwitch(
             self.advanced_panel,
-            text="Extraction approfondie des versions applicatives (Bannières, Titres web, Certificats SSL)",
+            text="Détection des versions",
             variable=self.adv_fingerprint_var,
-            font=ctk.CTkFont(size=12)
+            font=ctk.CTkFont(size=11),
+            text_color=PALETTE["text"],
+            progress_color=PALETTE["accent"],
+            button_color=PALETTE["text"],
         )
-        chk_fp.grid(row=3, column=0, columnspan=4, padx=14, pady=(6, 12), sticky="w")
+        chk_fp.grid(row=2, column=0, padx=10, pady=(3, 6), sticky="w")
+
+    def _get_logical_width(self) -> int:
+        try:
+            scale = ctk.ScalingTracker.get_window_scaling(self.root) or 1.0
+        except Exception:
+            scale = 1.0
+        return int(round(self.root.winfo_width() / scale))
+
+    def _sync_scroll_body_height(self, _event=None):
+        """Stretches inner scrollable frame to fill available height when window is tall."""
+        try:
+            canvas = self.scroll_body._parent_canvas
+            canvas_h = canvas.winfo_height()
+            if canvas_h <= 1:
+                return
+            self.scroll_body.update_idletasks()
+            req_h = self.scroll_body.winfo_reqheight()
+            target_h = max(req_h, canvas_h)
+            canvas.itemconfigure(self.scroll_body._create_window_id, height=target_h)
+            canvas.configure(scrollregion=canvas.bbox("all"))
+        except Exception:
+            pass
+
+    def _on_window_configure(self, event):
+        if event.widget != self.root:
+            return
+        try:
+            scale = ctk.ScalingTracker.get_window_scaling(self.root) or 1.0
+        except Exception:
+            scale = 1.0
+        logical_w = int(round(event.width / scale))
+        if self._resize_after_id is not None:
+            try:
+                self.root.after_cancel(self._resize_after_id)
+            except Exception:
+                pass
+        self._resize_after_id = self.root.after(40, lambda: self._apply_responsive_layout(logical_w))
+
+    def _apply_responsive_layout(self, width: int):
+        """Adapts grid rows, wraplength, and button distribution to current logical window width."""
+        if width <= 1:
+            return
+        mode = "compact" if width < 640 else "wide"
+
+        # Update dynamic label wraplengths so text never overflows or forces min width
+        inner_wrap = max(220, width - 64)
+        self.lbl_mode_desc.configure(wraplength=inner_wrap)
+        self.lbl_status.configure(wraplength=inner_wrap)
+
+        if mode == self._layout_mode:
+            return
+        self._layout_mode = mode
+
+        # Reflow network row (side-by-side when wide, stacked when compact)
+        self.iface_group.grid_forget()
+        self.custom_net_entry.grid_forget()
+        if mode == "compact":
+            self.net_container.grid_columnconfigure(0, weight=1)
+            self.net_container.grid_columnconfigure(1, weight=0)
+            self.iface_group.grid(row=0, column=0, sticky="ew", pady=(0, 5))
+            self.custom_net_entry.grid(row=1, column=0, sticky="ew")
+        else:
+            self.net_container.grid_columnconfigure(0, weight=3)
+            self.net_container.grid_columnconfigure(1, weight=2)
+            self.iface_group.grid(row=0, column=0, sticky="ew", padx=(0, 8))
+            self.custom_net_entry.grid(row=0, column=1, sticky="ew")
+
+        # Reflow bottom bar (3 equal columns when compact, right-aligned when wide)
+        for btn in (self.btn_open_folder, self.btn_open_json, self.btn_open_report):
+            btn.grid_forget()
+
+        if mode == "compact":
+            self.bottom_bar.grid_columnconfigure((0, 1, 2), weight=1)
+            self.bottom_bar.grid_columnconfigure(3, weight=0)
+            self.btn_open_folder.grid(row=0, column=0, sticky="ew", padx=(0, 4))
+            self.btn_open_json.grid(row=0, column=1, sticky="ew", padx=4)
+            self.btn_open_report.grid(row=0, column=2, sticky="ew", padx=(4, 0))
+        else:
+            self.bottom_bar.grid_columnconfigure(0, weight=1)
+            self.bottom_bar.grid_columnconfigure((1, 2, 3), weight=0)
+            self.btn_open_folder.grid(row=0, column=1, padx=(0, 8))
+            self.btn_open_json.grid(row=0, column=2, padx=(0, 8))
+            self.btn_open_report.grid(row=0, column=3)
+
+        self.root.after_idle(self._sync_scroll_body_height)
+
+    def _on_segment_selected(self, label: str):
+        key = MODE_LABEL_TO_KEY.get(label, "modere")
+        self.category_var.set(key)
+        self._on_category_changed()
 
     def _on_category_changed(self):
-        """Displays or collapses the advanced panel based on category selection."""
+        """Displays or collapses the advanced panel based on mode selection."""
         cat = self.category_var.get()
+        self.lbl_mode_desc.configure(text=MODE_DESCRIPTIONS.get(cat, ""))
         if cat == "avance":
-            self.advanced_panel.grid(row=5, column=0, columnspan=3, padx=18, pady=(4, 10), sticky="ew")
+            self.advanced_panel.grid(row=6, column=0, padx=14, pady=(2, 6), sticky="ew")
         else:
             self.advanced_panel.grid_forget()
+        self.root.after_idle(self._sync_scroll_body_height)
+
+    def _on_cidr_changed(self, *_args):
+        cidr = self.cidr_var.get().strip()
+        if cidr:
+            self.lbl_target_pill.configure(text=f"● {cidr}", text_color=PALETTE["success"])
+        else:
+            self.lbl_target_pill.configure(text="● Cible requise", text_color=PALETTE["warning"])
 
     def _load_interfaces(self):
         """Detects all available local network interfaces and populates the menu."""
         try:
             ifaces = get_local_interfaces()
             self.detected_ifaces = ifaces
+            self._iface_label_to_cidr.clear()
 
             if ifaces:
                 menu_values = []
                 for iface in ifaces:
-                    menu_values.append(f"{iface['name']} - {iface['ip']} (Sous-réseau : {iface['cidr']})")
+                    label = f"{iface['name']} · {iface['cidr']}"
+                    self._iface_label_to_cidr[label] = iface["cidr"]
+                    menu_values.append(label)
 
-                menu_values.append("✏️ Réseau personnalisé...")
+                menu_values.append("Personnalisé...")
                 self.iface_menu.configure(values=menu_values)
                 self.iface_menu.set(menu_values[0])
                 self.cidr_var.set(ifaces[0]["cidr"])
-                self.lbl_selected_net_badge.configure(text=f"🟢 Cible : {ifaces[0]['cidr']}")
             else:
-                self.iface_menu.configure(values=["192.168.1.0/24 (Sous-réseau local standard)"])
+                default_label = "Réseau local · 192.168.1.0/24"
+                self._iface_label_to_cidr[default_label] = "192.168.1.0/24"
+                self.iface_menu.configure(values=[default_label, "Personnalisé..."])
+                self.iface_menu.set(default_label)
                 self.cidr_var.set("192.168.1.0/24")
-                self.lbl_selected_net_badge.configure(text="🟢 Cible : 192.168.1.0/24")
         except Exception as e:
             self.log(f"[!] Erreur détection des interfaces: {e}")
 
     def _on_iface_menu_selected(self, choice: str):
         if "personnalisé" in choice.lower():
             self.custom_net_entry.focus()
-            self.lbl_selected_net_badge.configure(text="🟡 Entrez l'IP ou CIDR ci-contre")
-        else:
-            for iface in self.detected_ifaces:
-                if iface["cidr"] in choice:
-                    self.cidr_var.set(iface["cidr"])
-                    self.lbl_selected_net_badge.configure(text=f"🟢 Cible : {iface['cidr']}")
-                    return
-            # Fallback
-            words = choice.split()
-            for w in words:
-                if "/" in w:
-                    self.cidr_var.set(w.strip("()"))
-                    self.lbl_selected_net_badge.configure(text=f"🟢 Cible : {w.strip('()')}")
-                    return
+            return
+        if choice in self._iface_label_to_cidr:
+            self.cidr_var.set(self._iface_label_to_cidr[choice])
+            return
+        for word in choice.split():
+            if "/" in word:
+                self.cidr_var.set(word.strip("()"))
+                return
 
     def log(self, text: str):
         """Appends log text in a thread-safe manner."""
         def _append():
-            self.log_textbox.insert("end", text + "\n")
-            self.log_textbox.see("end")
-        self.root.after(0, _append)
+            if self.root.winfo_exists():
+                self.log_textbox.insert("end", text + "\n")
+                self.log_textbox.see("end")
+        try:
+            self.root.after(0, _append)
+        except Exception:
+            pass
 
     # -------------------------------------------------------------
     # SMOOTH REAL-TIME TIMER ENGINE
@@ -471,62 +760,63 @@ class ScanAllGUI:
         tenths = int((elapsed * 10) % 10)
 
         if mins > 0:
-            time_str = f"⏱️ Temps écoulé : {mins:02d}m {secs:02d}.{tenths}s"
+            time_str = f"{mins:02d}m {secs:02d}.{tenths}s"
         else:
-            time_str = f"⏱️ Temps écoulé : {secs:02d}.{tenths}s"
+            time_str = f"{secs:02d}.{tenths}s"
 
         self.lbl_stat_time.configure(text=time_str)
-        # Re-schedule next tick in 100ms
-        self.root.after(100, self._tick_ui_timer)
+        self._timer_after_id = self.root.after(100, self._tick_ui_timer)
 
     def _stop_ui_timer(self):
         self.timer_running = False
+        if self._timer_after_id is not None:
+            try:
+                self.root.after_cancel(self._timer_after_id)
+            except Exception:
+                pass
+            self._timer_after_id = None
 
     # -------------------------------------------------------------
     # SCAN EXECUTION CONTROLLER
     # -------------------------------------------------------------
     def toggle_scan(self):
         if self.is_scanning:
-            # Cancel scan
             self.scanner.cancel()
-            self.btn_scan.configure(text="Arrêt en cours...", state="disabled")
-            self.lbl_status.configure(text="Arrêt demandé par l'utilisateur...")
+            self.btn_scan.configure(text="Arrêt...", state="disabled")
+            self.lbl_status.configure(text="Interruption en cours...")
             self._stop_ui_timer()
         else:
-            # Validate network selection
             cidr = self.cidr_var.get().strip()
             if not cidr:
                 self.lbl_status.configure(
-                    text="⚠️ Veuillez choisir un réseau ou entrer une adresse valide avant de démarrer.",
-                    text_color="#ff5252"
+                    text="Sélectionnez un réseau ou saisissez une adresse CIDR.",
+                    text_color=PALETTE["danger"],
                 )
                 return
 
-            self.lbl_status.configure(text_color="#00e5ff")
+            self.lbl_status.configure(text="Analyse en cours...", text_color=PALETTE["accent"])
             self.is_scanning = True
             self.btn_scan.configure(
-                text="⏹️ ARRÊTER LE SCAN",
-                fg_color="#d50000",
-                hover_color="#ff1744",
-                text_color="#fff"
+                text="Arrêter",
+                fg_color=PALETTE["danger"],
+                hover_color=PALETTE["danger_hover"],
+                text_color="#FFFFFF",
             )
             self.btn_open_report.configure(state="disabled")
             self.btn_open_json.configure(state="disabled")
             self.progress_bar.set(0)
             self.log_textbox.delete("1.0", "end")
-            self.lbl_stat_devices.configure(text="📱 Appareils détectés : 0")
-            self.lbl_stat_ports.configure(text="⚡ Ports ouverts : 0")
+            self.lbl_stat_devices.configure(text="Appareils : 0")
+            self.lbl_stat_ports.configure(text="Ports : 0")
+            self.lbl_stat_time.configure(text="00.0s")
 
             category = self.category_var.get()
-
-            # Start smooth timer
             self._start_ui_timer()
 
-            # Launch scan in background thread
             self.scan_thread = threading.Thread(
                 target=self._run_scan_worker,
                 args=(cidr, category),
-                daemon=True
+                daemon=True,
             )
             self.scan_thread.start()
 
@@ -565,9 +855,13 @@ class ScanAllGUI:
     def _run_scan_worker(self, cidr: str, category: str):
         def update_progress(pct: float, msg: str):
             def _update():
-                self.progress_bar.set(pct)
-                self.lbl_status.configure(text=msg)
-            self.root.after(0, _update)
+                if self.root.winfo_exists():
+                    self.progress_bar.set(pct)
+                    self.lbl_status.configure(text=msg)
+            try:
+                self.root.after(0, _update)
+            except Exception:
+                pass
 
         def log_msg(msg: str):
             self.log(msg)
@@ -580,7 +874,6 @@ class ScanAllGUI:
         if category == "avance":
             custom_ports = self._parse_advanced_ports()
 
-            # Parse timeout
             to_val = self.adv_timeout_var.get()
             if "0.8" in to_val:
                 custom_timeout = 0.8
@@ -591,7 +884,6 @@ class ScanAllGUI:
             else:
                 custom_timeout = None
 
-            # Parse threads
             thr_val = self.adv_threads_var.get()
             if "15" in thr_val:
                 custom_workers = 15
@@ -611,19 +903,22 @@ class ScanAllGUI:
                 custom_workers=custom_workers,
                 enable_fingerprinting=enable_fp,
                 progress_callback=update_progress,
-                log_callback=log_msg
+                log_callback=log_msg,
             )
 
             dev_count = scan_data.get("total_devices", 0)
             port_count = scan_data.get("total_open_ports", 0)
 
             def _update_stats():
-                self.lbl_stat_devices.configure(text=f"📱 Appareils détectés : {dev_count}")
-                self.lbl_stat_ports.configure(text=f"⚡ Ports ouverts : {port_count}")
-            self.root.after(0, _update_stats)
+                if self.root.winfo_exists():
+                    self.lbl_stat_devices.configure(text=f"Appareils : {dev_count}")
+                    self.lbl_stat_ports.configure(text=f"Ports : {port_count}")
+            try:
+                self.root.after(0, _update_stats)
+            except Exception:
+                pass
 
             if scan_data.get("status") == "completed":
-                # Generate reports
                 ts_str = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
                 base_name = f"Rapport_Scan_{ts_str}"
 
@@ -640,36 +935,42 @@ class ScanAllGUI:
                 self.last_html_report = html_path
                 self.last_json_report = json_path
 
-                self.log(f"\n[✓] Tous les rapports ont été générés avec succès :")
-                self.log(f"    - 📄 Rapport Web HTML : {html_path}")
-                self.log(f"    - 💾 Fichier JSON      : {json_path}")
-                self.log(f"    - 📊 Tableur CSV       : {csv_path}")
-                self.log(f"    - 📝 Synthèse Texte    : {txt_path}\n")
+                self.log(f"\n[✓] Rapports générés dans {self.reports_dir}")
+                self.log(f"    HTML : {os.path.basename(html_path)}")
+                self.log(f"    JSON : {os.path.basename(json_path)}")
+                self.log(f"    CSV  : {os.path.basename(csv_path)}")
+                self.log(f"    TXT  : {os.path.basename(txt_path)}\n")
 
                 if self.auto_open_var.get():
                     webbrowser.open(f"file:///{os.path.abspath(html_path)}")
 
         except Exception as e:
-            self.log(f"[!] Erreur critique pendant le scan: {e}")
+            self.log(f"[!] Erreur pendant le scan : {e}")
         finally:
             self._stop_ui_timer()
             self._on_scan_finished()
 
     def _on_scan_finished(self):
         def _reset_btn():
+            if not self.root.winfo_exists():
+                return
             self.is_scanning = False
             self.btn_scan.configure(
-                text="🚀 LANCER LE SCAN",
-                fg_color="#00c853",
-                hover_color="#00e676",
-                text_color="#000",
-                state="normal"
+                text="Lancer le scan",
+                fg_color=PALETTE["accent"],
+                hover_color=PALETTE["accent_hover"],
+                text_color="#FFFFFF",
+                state="normal",
             )
+            self.lbl_status.configure(text_color=PALETTE["text_muted"])
             if self.last_html_report:
-                self.btn_open_report.configure(state="normal")
+                self.btn_open_report.configure(state="normal", fg_color=PALETTE["accent"])
             if self.last_json_report:
                 self.btn_open_json.configure(state="normal")
-        self.root.after(0, _reset_btn)
+        try:
+            self.root.after(0, _reset_btn)
+        except Exception:
+            pass
 
     def open_html_report(self):
         if self.last_html_report and os.path.exists(self.last_html_report):
@@ -688,6 +989,18 @@ class ScanAllGUI:
                 os.startfile(self.reports_dir)
             else:
                 subprocess.Popen(["xdg-open", self.reports_dir])
+
+    def _on_close(self):
+        self._stop_ui_timer()
+        for after_id in (self._resize_after_id, self._init_layout_after_id):
+            if after_id is not None:
+                try:
+                    self.root.after_cancel(after_id)
+                except Exception:
+                    pass
+        if self.is_scanning:
+            self.scanner.cancel()
+        self.root.destroy()
 
     def run(self):
         self.root.mainloop()
