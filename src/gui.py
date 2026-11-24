@@ -72,7 +72,7 @@ class ScanAllGUI:
         ctk.set_default_color_theme("blue")
 
         self.root = ctk.CTk()
-        self.root.title("ScanAll")
+        self.root.title("ScanAll · Inventaire réseau")
         self.root.geometry("760x660")
         self.root.minsize(420, 480)
         self.root.configure(fg_color=PALETTE["bg"])
@@ -217,7 +217,7 @@ class ScanAllGUI:
         self.custom_net_entry = ctk.CTkEntry(
             self.net_container,
             textvariable=self.cidr_var,
-            placeholder_text="IP / CIDR personnalisé",
+            placeholder_text="Adresse IP ou plage CIDR",
             width=120,
             height=28,
             corner_radius=8,
@@ -288,7 +288,7 @@ class ScanAllGUI:
         self.auto_open_var = ctk.BooleanVar(value=True)
         self.chk_open = ctk.CTkSwitch(
             self.action_row,
-            text="Ouvrir le rapport",
+            text="Consulter le rapport",
             variable=self.auto_open_var,
             font=ctk.CTkFont(size=12),
             text_color=PALETTE["text"],
@@ -299,7 +299,7 @@ class ScanAllGUI:
 
         self.btn_scan = ctk.CTkButton(
             self.action_row,
-            text="Lancer le scan",
+            text="Démarrer l’inventaire",
             font=ctk.CTkFont(size=13, weight="bold"),
             fg_color=PALETTE["accent"],
             hover_color=PALETTE["accent_hover"],
@@ -388,7 +388,7 @@ class ScanAllGUI:
 
         log_title = ctk.CTkLabel(
             self.log_frame,
-            text="Activité",
+            text="Journal d’activité",
             height=18,
             font=ctk.CTkFont(size=11, weight="bold"),
             text_color=PALETTE["text_muted"],
