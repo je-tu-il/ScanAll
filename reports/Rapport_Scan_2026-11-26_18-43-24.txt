@@ -1,0 +1,158 @@
+================================================================================
+ RAPPORT DE SCAN RÉSEAU - SCANALL
+ Date : 2026-11-26 18:43:24  |  Sous-réseau : 192.168.1.0/24  |  Durée : 15.34s
+ Appareils trouvés : 38  |  Total ports ouverts : 0
+================================================================================
+
+[192.168.1.8] - Sans nom (🔌 Appareil Connecté)
+  MAC : e4:b0:63:80:d0:e0  |  Fabricant : Fabricant inconnu  |  Latence : 134.44ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.14] - MAC (💻 Ordinateur Windows)
+  MAC : 7a:e2:87:5f:9e:01  |  Fabricant : Adresse Privée / Aléatoire (iOS/Android/PC)  |  Latence : 127.7ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.23] - Sans nom (🔌 Appareil Connecté)
+  MAC : 48:e7:da:83:e3:04  |  Fabricant : Fabricant inconnu  |  Latence : 1140.47ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.26] - Sans nom (🔌 Appareil Connecté)
+  MAC : 1c:e8:9e:4f:8b:70  |  Fabricant : Fabricant inconnu  |  Latence : 133.81ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.27] - Sans nom (🔌 Appareil Connecté)
+  MAC : c4:ac:59:c9:be:06  |  Fabricant : Fabricant inconnu  |  Latence : 1137.84ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.30] - Sans nom (🔌 Appareil Connecté)
+  MAC : 30:1b:97:32:6a:52  |  Fabricant : Fabricant inconnu  |  Latence : 132.33ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.31] - Sans nom (🔌 Appareil Connecté)
+  MAC : c4:ac:59:c3:32:20  |  Fabricant : Fabricant inconnu  |  Latence : 1135.53ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.40] - Sans nom (🔌 Appareil Connecté)
+  MAC : 00:76:b1:16:66:76  |  Fabricant : Fabricant inconnu  |  Latence : 141.8ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.44] - Sans nom (🔌 Appareil Connecté)
+  MAC : 50:fd:d5:a1:4d:80  |  Fabricant : Fabricant inconnu  |  Latence : 139.44ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.50] - Sans nom (🔌 Appareil Connecté)
+  MAC : 44:87:63:cb:b8:a7  |  Fabricant : Fabricant inconnu  |  Latence : 134.44ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.52] - Sans nom (🔌 Appareil Connecté)
+  MAC : c4:ac:59:c9:bb:dc  |  Fabricant : Fabricant inconnu  |  Latence : 1136.94ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.72] - SoundTouch cuisine (🔌 Appareil Connecté)
+  MAC : 30:45:11:61:d6:d8  |  Fabricant : Bose Corporation  |  Latence : 139.18ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.76] - Sans nom (🔌 Appareil Connecté)
+  MAC : 50:14:79:de:94:52  |  Fabricant : Fabricant inconnu  |  Latence : 138.64ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.79] - Sans nom (🔌 Appareil Connecté)
+  MAC : c4:ac:59:c3:32:50  |  Fabricant : Fabricant inconnu  |  Latence : 1149.63ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.85] - Sans nom (🔌 Appareil Connecté)
+  MAC : 00:1a:25:04:bd:a2  |  Fabricant : Fabricant inconnu  |  Latence : 12.51ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.88] - Sans nom (🔌 Appareil Connecté)
+  MAC : c4:ac:59:ca:29:6a  |  Fabricant : Fabricant inconnu  |  Latence : 1149.01ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.90] - Sans nom (🔌 Appareil Connecté)
+  MAC : 8c:16:45:95:a1:a3  |  Fabricant : Intel / Lenovo  |  Latence : 1.23ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.100] - Sans nom (🔌 Appareil Connecté)
+  MAC : 8c:26:aa:da:d4:93  |  Fabricant : Fabricant inconnu  |  Latence : 11.26ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.101] - Sans nom (🔌 Appareil Connecté)
+  MAC : 98:03:8e:ab:bb:a2  |  Fabricant : Fabricant inconnu  |  Latence : 12.18ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.102] - DESKTOP-JT4JUP5.lan (📺 Smart TV / Écran Connecté (LG))
+  MAC : 20:bd:1d:d4:75:ab  |  Fabricant : LG Electronics  |  Latence : 0.14ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.105] - Denon AVR-X2800H (🔌 Appareil Connecté)
+  MAC : 00:06:78:ce:e5:8e  |  Fabricant : Denon  |  Latence : 12.25ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.110] - Sans nom (📱 Smartphone / Appareil Mobile (MAC Privée))
+  MAC : 9e:03:8e:03:8b:f9  |  Fabricant : Adresse Privée / Aléatoire (iOS/Android/PC)  |  Latence : 138.94ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.112] - Sans nom (🔌 Appareil Connecté)
+  MAC : 44:87:63:cb:be:34  |  Fabricant : Fabricant inconnu  |  Latence : 1148.21ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.133] - Sans nom (🔌 Appareil Connecté)
+  MAC : d0:ba:e4:8a:d8:fa  |  Fabricant : Fabricant inconnu  |  Latence : 1133.01ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.134] - DS218REYMOND (💾 Serveur NAS / Stockage)
+  MAC : 90:09:d0:0f:ea:9a  |  Fabricant : Synology  |  Latence : 16.04ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.142] - Sans nom (🔌 Appareil Connecté)
+  MAC : d4:ff:1a:c9:02:d2  |  Fabricant : Fabricant inconnu  |  Latence : 1135.95ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.146] - Sans nom (🔌 Appareil Connecté)
+  MAC : 3c:dc:75:6b:0f:44  |  Fabricant : Fabricant inconnu  |  Latence : 139.27ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.147] - Sans nom (🔌 Appareil Connecté)
+  MAC : 30:1b:97:3e:7b:37  |  Fabricant : Fabricant inconnu  |  Latence : 31.94ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.150] - Salon (🔌 Appareil Connecté)
+  MAC : f0:c7:7f:9d:28:04  |  Fabricant : Bose Corporation  |  Latence : 135.8ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.156] - Sans nom (🔌 Appareil Connecté)
+  MAC : c4:ac:59:c9:bd:42  |  Fabricant : Fabricant inconnu  |  Latence : 134.73ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.162] - Sans nom (🔌 Appareil Connecté)
+  MAC : c4:ac:59:c9:bd:48  |  Fabricant : Fabricant inconnu  |  Latence : 1148.3ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.163] - Sans nom (📱 Smartphone / Appareil Mobile (MAC Privée))
+  MAC : 9e:03:8e:03:8b:f9  |  Fabricant : Adresse Privée / Aléatoire (iOS/Android/PC)  |  Latence : 138.19ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.165] - Sans nom (🔌 Appareil Connecté)
+  MAC : 68:fe:f7:06:ea:ab  |  Fabricant : Fabricant inconnu  |  Latence : 12.57ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.168] - [LG] webOS TV OLED65C15LA (📺 Smart TV / Écran Connecté (LG))
+  MAC : 74:e6:b8:0f:c6:e7  |  Fabricant : LG Electronics.  |  Latence : 12.06ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.177] - Sans nom (🔌 Appareil Connecté)
+  MAC : c4:ac:59:bd:f7:6c  |  Fabricant : Fabricant inconnu  |  Latence : 1146.91ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.199] - Sans nom (🔌 Appareil Connecté)
+  MAC : cc:ba:bd:9c:95:49  |  Fabricant : Fabricant inconnu  |  Latence : 141.8ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.250] - Sans nom (🔌 Appareil Connecté)
+  MAC : b8:fb:b3:0e:6c:68  |  Fabricant : Fabricant inconnu  |  Latence : 7.71ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------
+[192.168.1.254] - WPS Access Point (🌐 Routeur / Box Internet)
+  MAC : 94:98:8f:1f:71:65  |  Fabricant : Sagemcom  |  Latence : 12.89ms
+  Ports ouverts : Aucun détecté
+--------------------------------------------------------------------------------

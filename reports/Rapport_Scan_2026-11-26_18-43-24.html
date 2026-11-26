@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapport de Scan Réseau - ScanAll</title>
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-card: #131b2e;
+            --bg-card-hover: #19243d;
+            --border-color: #233354;
+            --text-main: #f0f4fc;
+            --text-muted: #8b9bb4;
+            --accent-cyan: #00e5ff;
+            --accent-blue: #2979ff;
+            --accent-green: #00e676;
+            --accent-orange: #ff9100;
+            --accent-red: #ff1744;
+            --accent-purple: #d500f9;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-main);
+            font-family: var(--font-family);
+            line-height: 1.5;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #131b2e 0%, #1c2b4a 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title h1 {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #00e5ff, #2979ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-title p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: #1c2b4a;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--accent-blue);
+            color: #fff;
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(41, 121, 255, 0.4);
+        }
+
+        .btn-cyan {
+            background: rgba(0, 229, 255, 0.15);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+        }
+        .btn-cyan:hover {
+            background: var(--accent-cyan);
+            color: #000;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 4px 12px rgba(0, 229, 255, 0.4);
+        }
+
+        /* KPI Dashboard Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-cyan);
+        }
+        .stat-card.green::before { background: var(--accent-green); }
+        .stat-card.blue::before { background: var(--accent-blue); }
+        .stat-card.orange::before { background: var(--accent-orange); }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .stat-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Filter & Search Bar */
+        .search-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 280px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: #0d1322;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 16px 12px 42px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        .filter-pills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            background: #0d1322;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pill:hover, .pill.active {
+            background: rgba(0, 229, 255, 0.15);
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+        }
+
+        /* Device Cards */
+        .devices-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .device-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: transform 0.15s, border-color 0.15s;
+        }
+
+        .device-card:hover {
+            border-color: #3b507d;
+        }
+
+        .device-header {
+            padding: 18px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            background: rgba(255,255,255,0.01);
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .device-main-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .device-icon {
+            font-size: 28px;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 229, 255, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 229, 255, 0.2);
+        }
+
+        .device-names {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .device-ip-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .device-ip {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.3px;
+        }
+
+        .device-name-sub {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        .device-badges {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .badge-vendor {
+            background: rgba(41, 121, 255, 0.15);
+            color: #82b1ff;
+            border: 1px solid rgba(41, 121, 255, 0.3);
+        }
+
+        .badge-category {
+            background: rgba(213, 0, 249, 0.15);
+            color: #ea80fc;
+            border: 1px solid rgba(213, 0, 249, 0.3);
+        }
+
+        .badge-ports-count {
+            background: rgba(0, 230, 118, 0.15);
+            color: #69f0ae;
+            border: 1px solid rgba(0, 230, 118, 0.3);
+        }
+        .badge-ports-zero {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .device-details {
+            border-top: 1px solid var(--border-color);
+            background: #0d1322;
+            padding: 20px 24px;
+        }
+
+        .meta-strip {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 18px;
+            font-size: 13px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            border-bottom: 1px dashed #1e2c47;
+            padding-bottom: 12px;
+        }
+
+        .meta-item strong {
+            color: var(--text-main);
+        }
+
+        /* Ports Table */
+        .ports-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .ports-table th {
+            text-align: left;
+            padding: 10px 14px;
+            background: #141c2f;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .ports-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #1a253d;
+            vertical-align: top;
+        }
+
+        .ports-table tr:hover td {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .port-tag {
+            font-family: monospace;
+            font-weight: 700;
+            background: rgba(0, 229, 255, 0.1);
+            color: var(--accent-cyan);
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            display: inline-block;
+        }
+
+        .app-highlight {
+            font-weight: 700;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .version-badge {
+            background: rgba(0, 230, 118, 0.2);
+            color: #00e676;
+            border: 1px solid rgba(0, 230, 118, 0.4);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .detail-line {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .banner-preview {
+            font-family: monospace;
+            font-size: 12px;
+            background: #080c14;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid #1e2c47;
+            color: #90caf9;
+            display: inline-block;
+            max-width: 450px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Empty state */
+        .empty-ports {
+            color: var(--text-muted);
+            font-style: italic;
+            padding: 8px 0;
+            font-size: 13px;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 13px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        @media print {
+            body { background: #fff; color: #000; padding: 0; }
+            header, .stat-card, .device-card { background: #fff; border: 1px solid #ccc; box-shadow: none; }
+            .header-actions, .search-section { display: none; }
+            .device-details { display: block !important; background: #fff; }
+            .ports-table th { background: #f0f0f0; color: #000; }
+            .port-tag, .version-badge { border: 1px solid #000; color: #000; background: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-title">
+                <h1>🔍 ScanAll - Rapport Réseau & Logiciels</h1>
+                <p>Scan du sous-réseau <strong>192.168.1.0/24</strong> | Mode <strong>Découverte Basique (Inventaire Réseau)</strong> | Exécuté le <strong>2026-11-26 18:43:24</strong> (15.34s)</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-cyan" onclick="toggleAllCards()">📂 Tout Déplier / Replier</button>
+                <button class="btn" onclick="window.print()">🖨️ Imprimer / PDF</button>
+                <button class="btn" onclick="exportJSON()">💾 Exporter JSON</button>
+            </div>
+        </header>
+
+        <!-- KPI Stats -->
+        <div class="stats-grid">
+            <div class="stat-card cyan">
+                <span class="stat-label">Appareils Détectés</span>
+                <span class="stat-value">38</span>
+                <span class="stat-sub">Actifs sur le réseau 192.168.1.0/24</span>
+            </div>
+            <div class="stat-card green">
+                <span class="stat-label">Ports Ouverts</span>
+                <span class="stat-value">0</span>
+                <span class="stat-sub">Services réseau accessibles</span>
+            </div>
+            <div class="stat-card blue">
+                <span class="stat-label">Logiciels & Versions</span>
+                <span class="stat-value">0</span>
+                <span class="stat-sub">Identifiés avec bannières</span>
+            </div>
+            <div class="stat-card orange">
+                <span class="stat-label">Durée Totale</span>
+                <span class="stat-value">15.34s</span>
+                <span class="stat-sub">Multi-threadé & ARP direct</span>
+            </div>
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="search-section">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="Rechercher par IP, fabricant, port, logiciel (ex: nginx, 80, Apple, Freebox)..." onkeyup="filterDevices()">
+            </div>
+            <div class="filter-pills">
+                <span class="pill active" onclick="setFilter('all', this)">Tous (38)</span>
+                <span class="pill" onclick="setFilter('has_ports', this)">Avec ports ouverts</span>
+                <span class="pill" onclick="setFilter('router', this)">Routeurs / Box</span>
+                <span class="pill" onclick="setFilter('windows', this)">Windows</span>
+                <span class="pill" onclick="setFilter('apple', this)">Apple</span>
+                <span class="pill" onclick="setFilter('media', this)">TV / IoT</span>
+            </div>
+        </div>
+
+        <!-- Devices List -->
+        <div class="devices-list" id="devicesList">
+
+            <div class="device-card" data-search="192.168.1.8 e4:b0:63:80:d0:e0 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-0')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.8</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-0">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>e4:b0:63:80:d0:e0</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>134.44 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.14 7a:e2:87:5f:9e:01 adresse privée / aléatoire (ios/android/pc) 💻 ordinateur windows mac " data-category="💻 Ordinateur Windows" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-1')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💻</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.14</span>
+                            </div>
+                            <span class="device-name-sub">MAC</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Adresse Privée / Aléatoire (iOS/Android/PC)</span>
+                        <span class="badge badge-category">💻 Ordinateur Windows</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-1">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>7a:e2:87:5f:9e:01</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Adresse Privée / Aléatoire (iOS/Android/PC)</strong></div>
+                        <div class="meta-item">Latence: <strong>127.7 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>💻 Ordinateur Windows</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.23 48:e7:da:83:e3:04 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-2')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.23</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-2">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>48:e7:da:83:e3:04</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>1140.47 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.26 1c:e8:9e:4f:8b:70 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-3')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.26</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-3">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>1c:e8:9e:4f:8b:70</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>133.81 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.27 c4:ac:59:c9:be:06 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-4')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.27</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-4">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>c4:ac:59:c9:be:06</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>1137.84 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.30 30:1b:97:32:6a:52 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-5')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.30</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-5">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>30:1b:97:32:6a:52</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>132.33 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.31 c4:ac:59:c3:32:20 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-6')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.31</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-6">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>c4:ac:59:c3:32:20</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>1135.53 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.40 00:76:b1:16:66:76 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-7')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.40</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-7">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>00:76:b1:16:66:76</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>141.8 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.44 50:fd:d5:a1:4d:80 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-8')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.44</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-8">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>50:fd:d5:a1:4d:80</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>139.44 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.50 44:87:63:cb:b8:a7 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-9')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.50</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-9">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>44:87:63:cb:b8:a7</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>134.44 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.52 c4:ac:59:c9:bb:dc fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-10')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.52</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-10">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>c4:ac:59:c9:bb:dc</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>1136.94 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.72 30:45:11:61:d6:d8 bose corporation 🔌 appareil connecté soundtouch cuisine " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-11')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.72</span>
+                            </div>
+                            <span class="device-name-sub">SoundTouch cuisine</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Bose Corporation</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-11">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>30:45:11:61:d6:d8</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Bose Corporation</strong></div>
+                        <div class="meta-item">Latence: <strong>139.18 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.76 50:14:79:de:94:52 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-12')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.76</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-12">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>50:14:79:de:94:52</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>138.64 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.79 c4:ac:59:c3:32:50 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-13')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.79</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-13">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>c4:ac:59:c3:32:50</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>1149.63 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.85 00:1a:25:04:bd:a2 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-14')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.85</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-14">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>00:1a:25:04:bd:a2</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>12.51 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.88 c4:ac:59:ca:29:6a fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-15')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.88</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-15">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>c4:ac:59:ca:29:6a</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>1149.01 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.90 8c:16:45:95:a1:a3 intel / lenovo 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-16')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.90</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Intel / Lenovo</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-16">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>8c:16:45:95:a1:a3</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Intel / Lenovo</strong></div>
+                        <div class="meta-item">Latence: <strong>1.23 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.100 8c:26:aa:da:d4:93 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-17')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.100</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-17">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>8c:26:aa:da:d4:93</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>11.26 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.101 98:03:8e:ab:bb:a2 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-18')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.101</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-18">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>98:03:8e:ab:bb:a2</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>12.18 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.102 20:bd:1d:d4:75:ab lg electronics 📺 smart tv / écran connecté (lg) desktop-jt4jup5.lan " data-category="📺 Smart TV / Écran Connecté (LG)" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-19')">
+                    <div class="device-main-info">
+                        <div class="device-icon">📺</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.102</span>
+                            </div>
+                            <span class="device-name-sub">DESKTOP-JT4JUP5.lan</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">LG Electronics</span>
+                        <span class="badge badge-category">📺 Smart TV / Écran Connecté (LG)</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-19">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>20:bd:1d:d4:75:ab</strong></div>
+                        <div class="meta-item">Fabricant: <strong>LG Electronics</strong></div>
+                        <div class="meta-item">Latence: <strong>0.14 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>📺 Smart TV / Écran Connecté (LG)</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.105 00:06:78:ce:e5:8e denon 🔌 appareil connecté denon avr-x2800h " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-20')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.105</span>
+                            </div>
+                            <span class="device-name-sub">Denon AVR-X2800H</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Denon</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-20">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>00:06:78:ce:e5:8e</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Denon</strong></div>
+                        <div class="meta-item">Latence: <strong>12.25 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.110 9e:03:8e:03:8b:f9 adresse privée / aléatoire (ios/android/pc) 📱 smartphone / appareil mobile (mac privée)  " data-category="📱 Smartphone / Appareil Mobile (MAC Privée)" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-21')">
+                    <div class="device-main-info">
+                        <div class="device-icon">📱</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.110</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Adresse Privée / Aléatoire (iOS/Android/PC)</span>
+                        <span class="badge badge-category">📱 Smartphone / Appareil Mobile (MAC Privée)</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-21">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>9e:03:8e:03:8b:f9</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Adresse Privée / Aléatoire (iOS/Android/PC)</strong></div>
+                        <div class="meta-item">Latence: <strong>138.94 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>📱 Smartphone / Appareil Mobile (MAC Privée)</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.112 44:87:63:cb:be:34 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-22')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.112</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-22">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>44:87:63:cb:be:34</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>1148.21 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.133 d0:ba:e4:8a:d8:fa fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-23')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.133</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-23">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>d0:ba:e4:8a:d8:fa</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>1133.01 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.134 90:09:d0:0f:ea:9a synology 💾 serveur nas / stockage ds218reymond " data-category="💾 Serveur NAS / Stockage" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-24')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💾</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.134</span>
+                            </div>
+                            <span class="device-name-sub">DS218REYMOND</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Synology</span>
+                        <span class="badge badge-category">💾 Serveur NAS / Stockage</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-24">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>90:09:d0:0f:ea:9a</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Synology</strong></div>
+                        <div class="meta-item">Latence: <strong>16.04 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>💾 Serveur NAS / Stockage</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.142 d4:ff:1a:c9:02:d2 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-25')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.142</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-25">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>d4:ff:1a:c9:02:d2</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>1135.95 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.146 3c:dc:75:6b:0f:44 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-26')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.146</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-26">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>3c:dc:75:6b:0f:44</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>139.27 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.147 30:1b:97:3e:7b:37 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-27')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.147</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-27">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>30:1b:97:3e:7b:37</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>31.94 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.150 f0:c7:7f:9d:28:04 bose corporation 🔌 appareil connecté salon " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-28')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.150</span>
+                            </div>
+                            <span class="device-name-sub">Salon</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Bose Corporation</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-28">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>f0:c7:7f:9d:28:04</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Bose Corporation</strong></div>
+                        <div class="meta-item">Latence: <strong>135.8 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.156 c4:ac:59:c9:bd:42 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-29')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.156</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-29">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>c4:ac:59:c9:bd:42</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>134.73 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.162 c4:ac:59:c9:bd:48 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-30')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.162</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-30">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>c4:ac:59:c9:bd:48</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>1148.3 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.163 9e:03:8e:03:8b:f9 adresse privée / aléatoire (ios/android/pc) 📱 smartphone / appareil mobile (mac privée)  " data-category="📱 Smartphone / Appareil Mobile (MAC Privée)" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-31')">
+                    <div class="device-main-info">
+                        <div class="device-icon">📱</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.163</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Adresse Privée / Aléatoire (iOS/Android/PC)</span>
+                        <span class="badge badge-category">📱 Smartphone / Appareil Mobile (MAC Privée)</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-31">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>9e:03:8e:03:8b:f9</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Adresse Privée / Aléatoire (iOS/Android/PC)</strong></div>
+                        <div class="meta-item">Latence: <strong>138.19 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>📱 Smartphone / Appareil Mobile (MAC Privée)</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.165 68:fe:f7:06:ea:ab fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-32')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.165</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-32">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>68:fe:f7:06:ea:ab</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>12.57 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.168 74:e6:b8:0f:c6:e7 lg electronics. 📺 smart tv / écran connecté (lg) [lg] webos tv oled65c15la " data-category="📺 Smart TV / Écran Connecté (LG)" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-33')">
+                    <div class="device-main-info">
+                        <div class="device-icon">📺</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.168</span>
+                            </div>
+                            <span class="device-name-sub">[LG] webOS TV OLED65C15LA</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">LG Electronics.</span>
+                        <span class="badge badge-category">📺 Smart TV / Écran Connecté (LG)</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-33">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>74:e6:b8:0f:c6:e7</strong></div>
+                        <div class="meta-item">Fabricant: <strong>LG Electronics.</strong></div>
+                        <div class="meta-item">Latence: <strong>12.06 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>📺 Smart TV / Écran Connecté (LG)</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.177 c4:ac:59:bd:f7:6c fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-34')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.177</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-34">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>c4:ac:59:bd:f7:6c</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>1146.91 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.199 cc:ba:bd:9c:95:49 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-35')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.199</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-35">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>cc:ba:bd:9c:95:49</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>141.8 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.250 b8:fb:b3:0e:6c:68 fabricant inconnu 🔌 appareil connecté  " data-category="🔌 Appareil Connecté" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-36')">
+                    <div class="device-main-info">
+                        <div class="device-icon">💡</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.250</span>
+                            </div>
+                            <span class="device-name-sub">Nom d'hôte non résolu</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Fabricant inconnu</span>
+                        <span class="badge badge-category">🔌 Appareil Connecté</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-36">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>b8:fb:b3:0e:6c:68</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Fabricant inconnu</strong></div>
+                        <div class="meta-item">Latence: <strong>7.71 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🔌 Appareil Connecté</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+            <div class="device-card" data-search="192.168.1.254 94:98:8f:1f:71:65 sagemcom 🌐 routeur / box internet wps access point " data-category="🌐 Routeur / Box Internet" data-ports="0">
+                <div class="device-header" onclick="toggleCard('card-37')">
+                    <div class="device-main-info">
+                        <div class="device-icon">🌐</div>
+                        <div class="device-names">
+                            <div class="device-ip-row">
+                                <span class="device-ip">192.168.1.254</span>
+                            </div>
+                            <span class="device-name-sub">WPS Access Point</span>
+                        </div>
+                    </div>
+                    <div class="device-badges">
+                        <span class="badge badge-vendor">Sagemcom</span>
+                        <span class="badge badge-category">🌐 Routeur / Box Internet</span>
+                        <span class="badge badge-ports-zero">0 port ouvert</span>
+                    </div>
+                </div>
+                <div class="device-details" id="card-37">
+                    <div class="meta-strip">
+                        <div class="meta-item">Adresse MAC: <strong>94:98:8f:1f:71:65</strong></div>
+                        <div class="meta-item">Fabricant: <strong>Sagemcom</strong></div>
+                        <div class="meta-item">Latence: <strong>12.89 ms</strong></div>
+                        <div class="meta-item">Catégorie: <strong>🌐 Routeur / Box Internet</strong></div>
+                    </div>
+
+                    <div class="empty-ports">Aucun port ouvert détecté parmi les ports scannés.</div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <footer>
+            <p>ScanAll - Généré automatiquement le 2026-11-26 18:43:24 | Détection native ARP & Fingerprinting applicatif.</p>
+        </footer>
+    </div>
+
+    <script>
+        const rawDevicesData = [{"ip": "192.168.1.8", "mac": "e4:b0:63:80:d0:e0", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 134.44, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.14", "mac": "7a:e2:87:5f:9e:01", "vendor": "Adresse Privée / Aléatoire (iOS/Android/PC)", "hostname": "MAC", "netbios_name": "MAC", "ssdp_name": "", "ssdp_model": "", "latency_ms": 127.7, "category": "💻 Ordinateur Windows", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.23", "mac": "48:e7:da:83:e3:04", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1140.47, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.26", "mac": "1c:e8:9e:4f:8b:70", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 133.81, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.27", "mac": "c4:ac:59:c9:be:06", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1137.84, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.30", "mac": "30:1b:97:32:6a:52", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 132.33, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.31", "mac": "c4:ac:59:c3:32:20", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1135.53, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.40", "mac": "00:76:b1:16:66:76", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 141.8, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.44", "mac": "50:fd:d5:a1:4d:80", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 139.44, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.50", "mac": "44:87:63:cb:b8:a7", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 134.44, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.52", "mac": "c4:ac:59:c9:bb:dc", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1136.94, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.72", "mac": "30:45:11:61:d6:d8", "vendor": "Bose Corporation", "hostname": "", "netbios_name": "", "ssdp_name": "SoundTouch cuisine", "ssdp_model": "SoundTouch 10", "latency_ms": 139.18, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.76", "mac": "50:14:79:de:94:52", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 138.64, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.79", "mac": "c4:ac:59:c3:32:50", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1149.63, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.85", "mac": "00:1a:25:04:bd:a2", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 12.51, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.88", "mac": "c4:ac:59:ca:29:6a", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1149.01, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.90", "mac": "8c:16:45:95:a1:a3", "vendor": "Intel / Lenovo", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1.23, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.100", "mac": "8c:26:aa:da:d4:93", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 11.26, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.101", "mac": "98:03:8e:ab:bb:a2", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 12.18, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.102", "mac": "20:bd:1d:d4:75:ab", "vendor": "LG Electronics", "hostname": "DESKTOP-JT4JUP5.lan", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 0.14, "category": "📺 Smart TV / Écran Connecté (LG)", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.105", "mac": "00:06:78:ce:e5:8e", "vendor": "Denon", "hostname": "", "netbios_name": "", "ssdp_name": "Denon AVR-X2800H", "ssdp_model": "Denon AVR-X2800H", "latency_ms": 12.25, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.110", "mac": "9e:03:8e:03:8b:f9", "vendor": "Adresse Privée / Aléatoire (iOS/Android/PC)", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 138.94, "category": "📱 Smartphone / Appareil Mobile (MAC Privée)", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.112", "mac": "44:87:63:cb:be:34", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1148.21, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.133", "mac": "d0:ba:e4:8a:d8:fa", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1133.01, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.134", "mac": "90:09:d0:0f:ea:9a", "vendor": "Synology", "hostname": "DS218REYMOND", "netbios_name": "DS218REYMOND", "ssdp_name": "DS218REYMOND (DS218)", "ssdp_model": "DS218", "latency_ms": 16.04, "category": "💾 Serveur NAS / Stockage", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.142", "mac": "d4:ff:1a:c9:02:d2", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1135.95, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.146", "mac": "3c:dc:75:6b:0f:44", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 139.27, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.147", "mac": "30:1b:97:3e:7b:37", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 31.94, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.150", "mac": "f0:c7:7f:9d:28:04", "vendor": "Bose Corporation", "hostname": "", "netbios_name": "", "ssdp_name": "Salon", "ssdp_model": "SoundTouch 300", "latency_ms": 135.8, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.156", "mac": "c4:ac:59:c9:bd:42", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 134.73, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.162", "mac": "c4:ac:59:c9:bd:48", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1148.3, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.163", "mac": "9e:03:8e:03:8b:f9", "vendor": "Adresse Privée / Aléatoire (iOS/Android/PC)", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 138.19, "category": "📱 Smartphone / Appareil Mobile (MAC Privée)", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.165", "mac": "68:fe:f7:06:ea:ab", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 12.57, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.168", "mac": "74:e6:b8:0f:c6:e7", "vendor": "LG Electronics.", "hostname": "", "netbios_name": "", "ssdp_name": "[LG] webOS TV OLED65C15LA", "ssdp_model": "LG TV", "latency_ms": 12.06, "category": "📺 Smart TV / Écran Connecté (LG)", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.177", "mac": "c4:ac:59:bd:f7:6c", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 1146.91, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.199", "mac": "cc:ba:bd:9c:95:49", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 141.8, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.250", "mac": "b8:fb:b3:0e:6c:68", "vendor": "Fabricant inconnu", "hostname": "", "netbios_name": "", "ssdp_name": "", "ssdp_model": "", "latency_ms": 7.71, "category": "🔌 Appareil Connecté", "open_ports_count": 0, "ports": []}, {"ip": "192.168.1.254", "mac": "94:98:8f:1f:71:65", "vendor": "Sagemcom", "hostname": "", "netbios_name": "", "ssdp_name": "WPS Access Point", "ssdp_model": "F5688b-v2-osin", "latency_ms": 12.89, "category": "🌐 Routeur / Box Internet", "open_ports_count": 0, "ports": []}];
+        let currentFilter = 'all';
+
+        function toggleCard(cardId) {
+            const card = document.getElementById(cardId);
+            if (card) {
+                card.style.display = card.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        function toggleAllCards() {
+            const details = document.querySelectorAll('.device-details');
+            if (details.length === 0) return;
+            const isAnyHidden = Array.from(details).some(d => d.style.display === 'none');
+            details.forEach(d => {
+                d.style.display = isAnyHidden ? 'block' : 'none';
+            });
+        }
+
+        function setFilter(filterType, element) {
+            currentFilter = filterType;
+            document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+            if (element) element.classList.add('active');
+            filterDevices();
+        }
+
+        function filterDevices() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const cards = document.querySelectorAll('.device-card');
+
+            cards.forEach(card => {
+                const searchData = card.getAttribute('data-search') || '';
+                const category = (card.getAttribute('data-category') || '').toLowerCase();
+                const ports = parseInt(card.getAttribute('data-ports') || '0', 10);
+
+                let matchesFilter = true;
+                if (currentFilter === 'has_ports') {
+                    matchesFilter = ports > 0;
+                } else if (currentFilter === 'router') {
+                    matchesFilter = category.includes('routeur') || category.includes('box');
+                } else if (currentFilter === 'windows') {
+                    matchesFilter = category.includes('windows');
+                } else if (currentFilter === 'apple') {
+                    matchesFilter = category.includes('apple') || category.includes('iphone') || category.includes('mac');
+                } else if (currentFilter === 'media') {
+                    matchesFilter = category.includes('tv') || category.includes('iot') || category.includes('connecté');
+                }
+
+                const matchesQuery = query === '' || searchData.includes(query);
+
+                if (matchesFilter && matchesQuery) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function exportJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(rawDevicesData, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", "scanall_export_" + new Date().toISOString().slice(0,10) + ".json");
+            dlAnchor.click();
+        }
+    </script>
+</body>
+</html>
